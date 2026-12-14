@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIPL Connect — Homepage</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      position: relative;
+      min-height: 100vh;
+      color: #1e293b;
+      background-color: #f0f4f8;
+      background-image:
+        radial-gradient(
+          circle at 50% 52%,
+          rgba(240, 244, 248, 0.46) 0%,
+          rgba(240, 244, 248, 0.24) 42%,
+          rgba(240, 244, 248, 0.08) 78%,
+          rgba(240, 244, 248, 0.04) 100%
+        ),
+        linear-gradient(
+          to bottom,
+          #111827 0%,
+          #111827 30%,
+          #ffffff 30%,
+          #ffffff 33%,
+          #bb0000 33%,
+          #bb0000 67%,
+          #ffffff 67%,
+          #ffffff 70%,
+          #006600 70%,
+          #006600 100%
+        );
+      background-attachment: fixed;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 53%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 270px;
+      height: 360px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.48;
+      filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.55));
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 280'%3E%3Cg stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='%23ffffff'%3E%3Cline x1='34' y1='34' x2='166' y2='246'/%3E%3Cpolygon points='22,12 44,26 32,38'/%3E%3Cline x1='166' y1='34' x2='34' y2='246'/%3E%3Cpolygon points='178,12 168,38 156,26'/%3E%3C/g%3E%3Cpath d='M100 34 C135 60, 145 102, 145 140 C145 178, 135 220, 100 246 C65 220, 55 178, 55 140 C55 102, 65 60, 100 34 Z' fill='%23bb0000' stroke='%23ffffff' stroke-width='5.5'/%3E%3Cpath d='M66 72 C56 104, 56 176, 66 208 C77 182, 79 98, 66 72 Z' fill='%23111827'/%3E%3Cpath d='M134 72 C144 104, 144 176, 134 208 C123 182, 121 98, 134 72 Z' fill='%23111827'/%3E%3Cellipse cx='100' cy='140' rx='10' ry='15' fill='%23ffffff'/%3E%3Cpath d='M100 52 C109 78, 109 104, 100 119 C91 104, 91 78, 100 52 Z' fill='%23ffffff'/%3E%3Cpath d='M100 228 C109 202, 109 176, 100 161 C91 176, 91 202, 100 228 Z' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      background-color: #0b4f8a;
+      color: white;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.5px; }
+    .logo span { color: #2ecc71; }
+    .auth-area { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .user-badge { font-size: 0.9rem; background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 6px; }
+    .btn-login, .btn-logout {
+      background-color: white;
+      color: #0b4f8a;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .btn-logout:hover, .btn-login:hover { background-color: #e2e8f0; }
+
+    main { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+    h1 { text-align: center; color: #0b3b60; margin-bottom: 28px; font-size: 1.8rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 24px; }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border: 1px solid #e2e8f0;
+    }
+    .card h2 { color: #0b4f8a; margin-bottom: 16px; font-size: 1.25rem; }
+
+    .item-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .item-btn:last-child { margin-bottom: 0; }
+    .item-btn:hover {
+      background: #0b4f8a;
+      color: white;
+      border-color: #0b4f8a;
+      transform: translateY(-2px);
+    }
+    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; background: #e2e8f0; color: #334155; }
+    .item-btn:hover .badge { background: rgba(255,255,255,0.2); color: white; }
+
+    .care-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .status-dot { height: 10px; width: 10px; background: #22c55e; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .btn-action {
+      background: #0b4f8a;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 14px;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .btn-action:hover { background: #083a66; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      justify-content: center; align-items: center; z-index: 100;
+    }
+    .modal-box {
+      background: white; width: 90%; max-width: 440px; border-radius: 12px; padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .chat-box { height: 240px; overflow-y: auto; border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px; margin: 12px 0; background: #f8fafc; font-size: 0.9rem; }
+    .chat-msg { margin-top: 8px; }
+    .chat-msg:first-child { margin-top: 0; }
+    .bot-msg { color: #0b4f8a; }
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 8px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0b4f8a;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: all 0.15s ease;
+    }
+    .speak-btn:hover {
+      background: #eff6ff;
+      border-color: #0b4f8a;
+    }
+    .speak-btn.speaking {
+      background: #0b4f8a;
+      color: #ffffff;
+      border-color: #0b4f8a;
+    }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
+
+    /* Picture-in-Picture Nearby Stores Map Widget */
+    .pip-map-widget {
+      display: none;
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 420px;
+      max-width: calc(100vw - 24px);
+      max-height: 82vh;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+      z-index: 160;
+      overflow: hidden;
+      flex-direction: column;
+    }
+    .pip-map-widget.open { display: flex; }
+    .pip-map-widget.expanded {
+      width: 720px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 32px);
+    }
+    .pip-header {
+      background: #0b4f8a;
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .pip-title { font-size: 0.98rem; font-weight: 700; }
+    .pip-sub { font-size: 0.76rem; color: #cbd5e1; margin-top: 2px; }
+    .pip-controls { display: flex; align-items: center; gap: 6px; }
+    .pip-ctrl-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pip-ctrl-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .pip-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pip-toolbar { display: flex; gap: 8px; align-items: center; }
+    .pip-search {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+    .pip-locate-btn {
+      background: #2ecc71;
+      color: #0b3b60;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pip-locate-btn:hover { background: #27ae60; color: #ffffff; }
+    .pip-map-canvas {
+      width: 100%;
+      height: 220px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #e2e8f0;
+      position: relative;
+      overflow: hidden;
+    }
+    .pip-map-widget.expanded .pip-map-canvas { height: 310px; }
+    .pip-map-frame { width: 100%; height: 100%; border: 0; display: block; }
+    .pip-stores-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .pip-store-item {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .pip-store-item:hover,
+    .pip-store-item.active {
+      border-color: #0b4f8a;
+      background: #eff6ff;
+    }
+    .pip-store-name { font-size: 0.88rem; font-weight: 700; color: #0b3b60; }
+    .pip-store-meta { font-size: 0.77rem; color: #475569; margin-top: 2px; }
+    .pip-dist-pill {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">BIPL <span>CONNECT</span></div>
+    <div class="auth-area" id="authArea">
+      <button type="button" class="btn-logout" onclick="logout()">LOGOUT</button>
+    </div>
+  </header>
+
+  <main>
+    <h1>Supply Chain &amp; Retail Ecosystem</h1>
+
+    <div class="grid-2">
+      <!-- Supply Chain Section -->
+      <section class="card">
+        <h2>Supply Chain</h2>
+        <button class="item-btn" onclick="window.location.href='agric.html'">
+          <span>Agric</span>
+          <span class="badge">Explore and discover &rarr;</span>
+        </button>
+        <button class="item-btn" onclick="window.location.href='electronics.html'">
+          <span>Electronics</span>
+          <span class="badge">Browse Catalog &rarr;</span>
+        </button>
+        <button class="item-btn" onclick="window.location.href='household.html'">
+          <span>Household</span>
+          <span class="badge">Browse Catalog &rarr;</span>
+        </button>
+        <button class="item-btn" onclick="window.location.href='clothes.html'">
+          <span>Clothes</span>
+          <span class="badge">Browse Catalog &rarr;</span>
+        </button>
+      </section>
+
+      <!-- Retail Chain Section -->
+      <section class="card">
+        <h2>Retail Chain</h2>
+        <button class="item-btn" onclick="window.open('https://www.kilimall.co.ke', '_blank')">
+          <span>Kilimall</span>
+          <span class="badge">Open Store &#8599;</span>
+        </button>
+        <button class="item-btn" onclick="window.open('https://www.jumia.co.ke', '_blank')">
+          <span>Jumia</span>
+          <span class="badge">Open Store &#8599;</span>
+        </button>
+        <button class="item-btn" onclick="window.open('https://www.mkurugenzi.ke', '_blank')">
+          <span>Mkurugenzi</span>
+          <span class="badge">View Merch &#8599;</span>
+        </button>
+        <button class="item-btn" onclick="openNearbyStoresPip()">
+          <span>Convenience Stores</span>
+          <span class="badge">PiP Map Nearby</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- Customer Care & Payments -->
+    <div class="grid-2">
+      <section class="card">
+        <h2>Customer Care</h2>
+        <div class="care-row">
+          <span><strong>AI Chatbot Assist:</strong> <span class="status-dot"></span>Online</span>
+          <button class="btn-action" style="margin-top:0; padding:6px 12px;" onclick="toggleModal('chatModal', true)">Open Chat</button>
+        </div>
+        <div class="care-row">
+          <span><strong>Client Assist:</strong> Available</span>
+          <button class="btn-action" style="margin-top:0; padding:6px 12px; background:#2ecc71; color:#0b3b60;" onclick="openCategoryModal('Client Assist & Managerial Follow-up', 'Call our 24/7 dispatch desk at +254 700 770 212 or submit a priority callback ticket.')">Request Callback</button>
+        </div>
+        <div class="care-row" style="border-bottom:none;">
+          <span><strong>Managerial Follow-ups:</strong> Active</span>
+          <span style="font-size:0.85rem; color:#64748b;">SLA: Under 2 hrs</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Payments &amp; Escrow</h2>
+        <p style="color:#475569; margin-bottom:12px; line-height:1.5;">
+          Settle supplier invoices or retail orders securely across mobile money, cards, and crypto.
+        </p>
+        <p style="font-size:0.9rem; color:#0b4f8a; font-weight:600;">
+          Supported: M-Pesa | Airtel Money | PayPal | Visa | Mastercard | Cashflow | Crypto / USDT
+        </p>
+        <a href="payment.html" class="btn-action">Make Payment &rarr;</a>
+      </section>
+    </div>
+  </main>
+
+  <!-- Picture-in-Picture Nearby Convenience Stores Map -->
+  <aside class="pip-map-widget" id="pipStoresWidget" aria-label="Nearby Convenience Stores Picture-in-Picture Map">
+    <div class="pip-header">
+      <div>
+        <div class="pip-title">Nearby Convenience Stores</div>
+        <div class="pip-sub" id="pipLocationLabel">Kilifi Area • 5 nearby convenience stores</div>
+      </div>
+      <div class="pip-controls">
+        <button type="button" class="pip-ctrl-btn" id="pipExpandBtn" onclick="togglePipExpand()">Expand</button>
+        <button type="button" class="pip-ctrl-btn" onclick="closeNearbyStoresPip()">&times;</button>
+      </div>
+    </div>
+    <div class="pip-body">
+      <div class="pip-toolbar">
+        <input
+          type="text"
+          id="pipStoreSearch"
+          class="pip-search"
+          placeholder="Filter nearby stores..."
+          oninput="renderNearbyStoresList()"
+        />
+        <button type="button" class="pip-locate-btn" onclick="detectUserLocationForPip()">My Location</button>
+      </div>
+      <div id="pipMapCanvas" class="pip-map-canvas"></div>
+      <div id="pipStoresList" class="pip-stores-list"></div>
+    </div>
+  </aside>
+
+  <!-- Info Modal -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal-box">
+      <h3 id="modalTitle" style="color:#0b4f8a; margin-bottom:10px;">Title</h3>
+      <p id="modalBody" style="color:#334155; line-height:1.5; margin-bottom:20px;">Description</p>
+      <button class="btn-action" onclick="toggleModal('infoModal', false)">Close</button>
+    </div>
+  </div>
+
+  <!-- AI Chatbot Modal -->
+  <div class="modal-backdrop" id="chatModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:#0b4f8a;">BIPL AI Chatbot Assist</h3>
+        <button onclick="toggleModal('chatModal', false)" style="border:none; background:none; font-size:1.2rem; cursor:pointer;">&times;</button>
+      </div>
+      <div class="chat-box" id="chatMessages"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Ask a question..." onkeypress="if(event.key==='Enter') sendChat()" />
+        <button class="btn-action" style="margin-top:0;" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NEARBY_CONVENIENCE_STORES = [
+      {
+        id: 'rubis-kilifi',
+        name: 'Rubis',
+        area: 'B8 Road, Kilifi',
+        hours: 'Mon-Sun: 12AM - 11:30PM',
+        distanceMeters: 207,
+        lat: -3.6305,
+        lng: 39.8498
+      },
+      {
+        id: 'tabasamu-kilifi',
+        name: 'Tabasamu enterprises mattresses kilifi.',
+        area: 'Sokoni, Kilifi',
+        hours: 'Mon-Sun: 6AM - 7PM',
+        distanceMeters: 975,
+        lat: -3.6342,
+        lng: 39.8452
+      },
+      {
+        id: 'fritech-kilifi',
+        name: 'FRITECH BOTIQUE',
+        area: '9V93+68J, Kilifi',
+        hours: 'Hours not listed',
+        distanceMeters: 980,
+        lat: -3.6319,
+        lng: 39.8534
+      },
+      {
+        id: 'express-shop-kilifi',
+        name: 'Express Shop',
+        area: 'B8, Kilifi',
+        hours: 'Mon-Sun: 8:30AM - 9PM',
+        distanceMeters: 2155,
+        lat: -3.6165,
+        lng: 39.8562
+      },
+      {
+        id: 'pluspoint-kilifi',
+        name: 'PlusPoint Mini Market',
+        area: 'Mnarani, Kilifi',
+        hours: 'Mon-Sun: 7AM - 8PM',
+        distanceMeters: 2746,
+        lat: -3.6458,
+        lng: 39.8589
+      }
+    ];
+
+    let pipUserCoords = { lat: -3.6307, lng: 39.8499, label: 'Kilifi Area', isLive: false };
+    let selectedStoreId = NEARBY_CONVENIENCE_STORES[0].id;
+    let lastRenderedMapQuery = '';
+
+    // --- J.A.R.V.I.S. / Vision Continuous Read-Aloud Controller ---
+    let activeSpeechButton = null;
+    let preferredJarvisVoice = null;
+    let continuousReadMode = false;
+    let speechQueue = [];
+    let isDrainingQueue = false;
+
+    const JARVIS_VOICE_HINTS = [
+      'ryan',
+      'george',
+      'arthur',
+      'daniel',
+      'oliver',
+      'harry',
+      'thomas',
+      'libby',
+      'sonia',
+      'uk english male',
+      'british'
+    ];
+
+    function selectJarvisVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+
+      const gbVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('en-gb'));
+      const pool = gbVoices.length ? gbVoices : voices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+
+      for (const hint of JARVIS_VOICE_HINTS) {
+        const match = pool.find(v => (v.name || '').toLowerCase().includes(hint));
+        if (match) {
+          preferredJarvisVoice = match;
+          return match;
+        }
+      }
+
+      preferredJarvisVoice = pool[0] || voices[0] || null;
+      return preferredJarvisVoice;
+    }
+
+    if ('speechSynthesis' in window) {
+      selectJarvisVoice();
+      window.speechSynthesis.onvoiceschanged = selectJarvisVoice;
+    }
+
+    function cleanTextForSpeech(text) {
+      return text
+        .replace(/BIPL_Connect/gi, 'BIPL Connect')
+        .replace(/[#*_`~>-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function setButtonIdle(btn) {
+      if (!btn) return;
+      btn.textContent = '🔊 Read Aloud';
+      btn.classList.remove('speaking');
+      btn.setAttribute('aria-pressed', 'false');
+    }
+
+    function setButtonSpeaking(btn) {
+      if (!btn) return;
+      btn.textContent = '⏹ Stop';
+      btn.classList.add('speaking');
+      btn.setAttribute('aria-pressed', 'true');
+    }
+
+    function resetAllSpeakButtons() {
+      document.querySelectorAll('.speak-btn').forEach(setButtonIdle);
+      activeSpeechButton = null;
+    }
+
+    function stopContinuousReadAloud() {
+      continuousReadMode = false;
+      speechQueue = [];
+      isDrainingQueue = false;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      resetAllSpeakButtons();
+    }
+
+    function drainSpeechQueue() {
+      if (!continuousReadMode || isDrainingQueue || !speechQueue.length) return;
+      if (!('speechSynthesis' in window)) return;
+
+      isDrainingQueue = true;
+      const { text, buttonEl } = speechQueue.shift();
+
+      resetAllSpeakButtons();
+      activeSpeechButton = buttonEl || null;
+      setButtonSpeaking(buttonEl);
+
+      const utterance = new SpeechSynthesisUtterance(cleanTextForSpeech(text));
+      const voice = preferredJarvisVoice || selectJarvisVoice();
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang || 'en-GB';
+      } else {
+        utterance.lang = 'en-GB';
+      }
+
+      utterance.rate = 0.96;
+      utterance.pitch = 0.98;
+      utterance.volume = 1.0;
+
+      const finishItem = () => {
+        isDrainingQueue = false;
+        if (activeSpeechButton === buttonEl) {
+          setButtonIdle(buttonEl);
+          activeSpeechButton = null;
+        }
+        if (continuousReadMode && speechQueue.length) {
+          drainSpeechQueue();
+        } else if (!speechQueue.length && !window.speechSynthesis.speaking) {
+          // Keep continuousReadMode ON so future new replies are read automatically
+          // until the user explicitly clicks Stop.
+          resetAllSpeakButtons();
+        }
+      };
+
+      utterance.onend = finishItem;
+      utterance.onerror = finishItem;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function queueMessageForSpeech(text, buttonEl) {
+      if (!('speechSynthesis' in window)) return;
+      speechQueue.push({ text, buttonEl });
+      drainSpeechQueue();
+    }
+
+    function handleSpeakButtonClick(text, buttonEl) {
+      if (!('speechSynthesis' in window)) {
+        alert('Read aloud is not supported in this browser.');
+        return;
+      }
+
+      // Clicking Stop (or clicking the currently active button) stops now and turns off continuous mode
+      if (continuousReadMode && (activeSpeechButton === buttonEl || window.speechSynthesis.speaking)) {
+        stopContinuousReadAloud();
+        return;
+      }
+
+      // Enable continuous mode for this message and all subsequent bot replies
+      continuousReadMode = true;
+      speechQueue = [];
+      isDrainingQueue = false;
+      window.speechSynthesis.cancel();
+      queueMessageForSpeech(text, buttonEl);
+    }
+
+    function appendBotMessage(replyText) {
+      const box = document.getElementById('chatMessages');
+      const p = document.createElement('p');
+      p.className = 'chat-msg bot-msg';
+
+      const strong = document.createElement('strong');
+      strong.textContent = 'BIPL AI: ';
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = replyText;
+
+      const speakBtn = document.createElement('button');
+      speakBtn.type = 'button';
+      speakBtn.className = 'speak-btn';
+      speakBtn.textContent = '🔊 Read Aloud';
+      speakBtn.setAttribute('aria-pressed', 'false');
+      speakBtn.title = 'Read this and all following responses aloud until stopped';
+      speakBtn.addEventListener('click', () => handleSpeakButtonClick(replyText, speakBtn));
+
+      p.appendChild(strong);
+      p.appendChild(textSpan);
+      p.appendChild(speakBtn);
+      box.appendChild(p);
+      box.scrollTop = box.scrollHeight;
+
+      if (continuousReadMode) {
+        queueMessageForSpeech(replyText, speakBtn);
+      }
+    }
+
+    function formatDistanceMeters(meters) {
+      if (meters < 1000) return `${Math.round(meters)} m`;
+      return `${(meters / 1000).toFixed(1)} km`;
+    }
+
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const toRad = deg => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getSortedNearbyStores() {
+      const query = (document.getElementById('pipStoreSearch')?.value || '').trim().toLowerCase();
+      const computed = NEARBY_CONVENIENCE_STORES.map(store => {
+        const liveDist = pipUserCoords.isLive
+          ? haversineMeters(pipUserCoords.lat, pipUserCoords.lng, store.lat, store.lng)
+          : store.distanceMeters;
+        return { ...store, computedMeters: liveDist };
+      }).sort((a, b) => a.computedMeters - b.computedMeters);
+
+      if (!query) return computed;
+      return computed.filter(s =>
+        s.name.toLowerCase().includes(query) ||
+        s.area.toLowerCase().includes(query)
+      );
+    }
+
+    function updateDefaultGoogleMap(focusStore) {
+      const mapEl = document.getElementById('pipMapCanvas');
+      if (!mapEl) return;
+
+      const targetQuery = focusStore
+        ? `${focusStore.lat},${focusStore.lng}`
+        : `${pipUserCoords.lat},${pipUserCoords.lng}`;
+
+      if (lastRenderedMapQuery === targetQuery && mapEl.querySelector('iframe')) {
+        return;
+      }
+      lastRenderedMapQuery = targetQuery;
+
+      const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(targetQuery)}&t=m&z=15&ie=UTF8&iwloc=&output=embed`;
+      mapEl.innerHTML = `
+        <iframe
+          class="pip-map-frame"
+          src="${mapUrl}"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Google Maps Default View"
+        ></iframe>
+      `;
+    }
+
+    function renderNearbyStoresList() {
+      const stores = getSortedNearbyStores();
+      const listEl = document.getElementById('pipStoresList');
+      const labelEl = document.getElementById('pipLocationLabel');
+
+      if (labelEl) {
+        labelEl.textContent = pipUserCoords.isLive
+          ? `Live GPS (${pipUserCoords.lat.toFixed(4)}, ${pipUserCoords.lng.toFixed(4)}) • ${stores.length} stores`
+          : `Kilifi Area • ${stores.length} nearby convenience stores`;
+      }
+
+      const activeStore = NEARBY_CONVENIENCE_STORES.find(s => s.id === selectedStoreId) || stores[0];
+      updateDefaultGoogleMap(activeStore);
+
+      if (!listEl) return;
+      if (!stores.length) {
+        listEl.innerHTML = `<div style="font-size:0.84rem; color:#64748b; padding:6px;">No matching stores nearby.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = stores.map(store => {
+        const isSelected = store.id === selectedStoreId;
+        return `
+          <div class="pip-store-item ${isSelected ? 'active' : ''}" onclick="focusNearbyStore('${store.id}')">
+            <div>
+              <div class="pip-store-name">${store.name}</div>
+              <div class="pip-store-meta">${store.area} &bull; ${store.hours}</div>
+            </div>
+            <span class="pip-dist-pill">${formatDistanceMeters(store.computedMeters)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function focusNearbyStore(storeId) {
+      selectedStoreId = storeId;
+      renderNearbyStoresList();
+    }
+
+    function detectUserLocationForPip() {
+      if (!navigator.geolocation) {
+        renderNearbyStoresList();
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          pipUserCoords = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            label: 'Your Live Location',
+            isLive: true
+          };
+          lastRenderedMapQuery = '';
+          renderNearbyStoresList();
+        },
+        () => {
+          renderNearbyStoresList();
+        },
+        { enableHighAccuracy: true, timeout: 6000 }
+      );
+    }
+
+    function openNearbyStoresPip() {
+      const widget = document.getElementById('pipStoresWidget');
+      if (!widget) return;
+      widget.classList.add('open');
+      detectUserLocationForPip();
+      renderNearbyStoresList();
+    }
+
+    function closeNearbyStoresPip() {
+      const widget = document.getElementById('pipStoresWidget');
+      if (!widget) return;
+      widget.classList.remove('open');
+      widget.classList.remove('expanded');
+      const expandBtn = document.getElementById('pipExpandBtn');
+      if (expandBtn) expandBtn.textContent = 'Expand';
+    }
+
+    function togglePipExpand() {
+      const widget = document.getElementById('pipStoresWidget');
+      const expandBtn = document.getElementById('pipExpandBtn');
+      if (!widget) return;
+      const nowExpanded = widget.classList.toggle('expanded');
+      if (expandBtn) expandBtn.textContent = nowExpanded ? 'Compact' : 'Expand';
+    }
+
+    const BIPL_AI_FAQ = [
+      {
+        keywords: ['agric', 'farm', 'crop', 'maize', 'mango', 'onion', 'potato', 'harvest', 'coconut', 'managu', 'vegetables', 'fruits', 'tubers', 'sugarcane', 'cassava', 'mihogo', 'kales', 'sukuma wiki', 'eggs', 'mayai', 'ngano', 'wheat', 'khat', 'miraa'],
+        reply: "Open 'Agric' under Supply Chain to browse fresh farm produce, place bulk orders, or sign in as an Agric Supplier to publish harvest batches. If the listing isn't available its probably not yet published. Would you like to publish it?"
+      },
+      {
+        keywords: ['electronic', 'samsung', 'apple', 'xiaomi', 'nothing', 'sony', 'lenovo', 'hp', 'oneplus', 'tech', 'ufa', 'sound system', 'sound bar', 'jbl', 'airpods', 'simu', 'laptops', 'desktop', 'pc', 'android'],
+        reply: "Open 'Electronics' under Supply Chain to browse wholesale electronics stock, place bulk orders, or publish/remove listings under Supplier. If the listing isn't available its probably not yet published. Would you like to publish it?"
+      },
+      {
+        keywords: ['household', 'kitchen', 'cookware', 'detergent', 'cleaning', 'storage', 'home', 'furniture', 'seat covers', 'brooms', 'curtains', 'vitambaa', 'comfy chairs', 'reclining chair'],
+        reply: "Open 'Household' under Supply Chain to source wholesale cleaning agents, kitchenware, and storage supplies for homes or resellers."
+      },
+      {
+        keywords: ['cloth', 'clothes', 'apparel', 'uniform', 'denim', 'shirt', 'fashion', 'textile', 'fabric', 'material ya nguo'],
+        reply: "Open 'Clothes' under Supply Chain to browse bulk uniforms, cotton wear, denim, and workwear from our verified suppliers."
+      },
+      {
+        keywords: ['supplier', 'publish', 'post listing', 'sell', 'list stock'],
+        reply: "Sign in with a Supplier account on Agric, Electronics, Household, or Clothes to publish new stock listings directly to the catalog."
+      },
+      {
+        keywords: ['hello'],
+        reply: "Hello there, welcome to BIPL Connect. How may I be of assistance to you?"
+      },
+      {
+        keywords: ['how are you'],
+        reply: "I am right here, ready and running to ensure you have a seamless navigation experience on BIPL Connect. Thank you for checking in—how are you doing on your side?"
+      },
+      {
+        keywords: ['fine', 'all good', 'good', 'amazing', 'amaizing', 'incredible'],
+        reply: "I am glad your day is going well. What would you like me to help you with on BIPL Connect today?"
+      },
+      {
+        keywords: ['bad', 'boring', 'sad', 'uneventful', 'chaotic', 'busy'],
+        reply: "I am sorry you are feeling that way. Cheer up, and welcome to BIPL Connect—how may I be of assistance to you?"
+      },
+      {
+        keywords: ['order', 'bulk order', 'pending', 'status', 'track'],
+        reply: "Place an order from any category catalog, then click a 'Pending Payment' badge in the Orders section to jump straight to Payments."
+      },
+      {
+        keywords: ['return', 'refund', 'defective items', 'policy'],
+        reply: "I am sorry that happened. However, due to the nature of the goods we handle, refund or return eligibility depends on approval by our agent. Once your issue is verified, you will be refunded within 5 working days."
+      },
+      {
+        keywords: ['whats your name', 'who are you', 'your name'],
+        reply: "I am Jarvis, your BIPL assistant—much like Iron Man's assistant, except I cannot yet manage your suits or your house. Lay anything on me concerning BIPL Connect and I will be happy to help. What should I assist you with today?"
+      },
+      {
+        keywords: ['what is bipl', 'bipl'],
+        reply: "BIPL is the organisation that created this version of me and, more importantly, this platform."
+      },
+      {
+        keywords: ['mpesa', 'm-pesa', 'airtel', 'paypal', 'visa', 'mastercard', 'card', 'crypto', 'usdt', 'escrow', 'pay', 'payment'],
+        reply: "Click 'Make Payment' under Payments & Escrow to settle invoices or pending orders via M-Pesa, Airtel Money, PayPal, Visa, Mastercard, Cashflow, or Crypto / USDT."
+      },
+      {
+        keywords: ['kilimall', 'jumia', 'mkurugenzi', 'convenience', 'retail', 'kiosk', 'mini-mart', 'nearby', 'map'],
+        reply: "Click 'Convenience Stores' under Retail Chain to open the Picture-in-Picture Google Maps view showing nearby stores around your location, or open Kilimall, Jumia, and Mkurugenzi."
+      },
+      {
+        keywords: ['support', 'callback', 'help', 'customer care', 'sla', 'manager', 'contact'],
+        reply: "Client Assist is available with 24/7 dispatch support at +254 700 770 212, and Managerial Follow-ups have an active SLA of under 2 hours."
+      },
+      {
+        keywords: ['login', 'sign in', 'logout', 'account', 'role', 'buyer', 'user'],
+        reply: "Use Sign In or Logout in the top bar to switch between Buyer/User, Supplier, and Administrator roles across the platform."
+      }
+    ];
+
+    function getBiplAiReply(queryText) {
+      const lower = queryText.toLowerCase();
+      let bestMatch = null;
+      let highestScore = 0;
+
+      for (const entry of BIPL_AI_FAQ) {
+        let score = 0;
+        for (const kw of entry.keywords) {
+          if (lower.includes(kw)) {
+            score += kw.includes(' ') ? 2 : 1;
+          }
+        }
+        if (score > highestScore) {
+          highestScore = score;
+          bestMatch = entry.reply;
+        }
+      }
+
+      if (bestMatch) return bestMatch;
+
+      return "I can help with Agric, Electronics, Household, and Clothes catalogs, supplier stock publishing, bulk orders, nearby convenience stores map, retail channels, and M-Pesa/Escrow payments.";
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const initialGreeting = "Hello! Ask me about Agric, Electronics, Household, or Clothes catalogs, bulk orders, supplier posting, admin permissions, or M-Pesa/Escrow payments.";
+      appendBotMessage(initialGreeting);
+
+      const user = JSON.parse(localStorage.getItem('bipl_user'));
+      if (user) {
+        document.getElementById('authArea').innerHTML = `
+          <span class="user-badge">${user.name} (${user.role})</span>
+          <button type="button" class="btn-login" onclick="logout()">LOGOUT</button>
+        `;
+      }
+    });
+
+    function logout() {
+      stopContinuousReadAloud();
+      localStorage.removeItem('bipl_user');
+      window.location.href = 'index.html';
+    }
+
+    function toggleModal(id, show) {
+      document.getElementById(id).style.display = show ? 'flex' : 'none';
+      if (!show && id === 'chatModal') {
+        stopContinuousReadAloud();
+      }
+    }
+
+    function openCategoryModal(title, body) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').textContent = body;
+      toggleModal('infoModal', true);
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const box = document.getElementById('chatMessages');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const userLine = document.createElement('p');
+      userLine.className = 'chat-msg';
+      const userStrong = document.createElement('strong');
+      userStrong.textContent = 'You: ';
+      userLine.appendChild(userStrong);
+      userLine.appendChild(document.createTextNode(text));
+      box.appendChild(userLine);
+      box.scrollTop = box.scrollHeight;
+
+      input.value = '';
+      const reply = getBiplAiReply(text);
+
+      setTimeout(() => {
+        appendBotMessage(reply);
+      }, 300);
+    }
+  </script>
+</body>
+</html>

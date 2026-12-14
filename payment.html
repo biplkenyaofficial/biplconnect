@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIPL Connect — Make Payment</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f0f4f8; color: #1e293b; }
+    header { background: #0b4f8a; color: white; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.4rem; font-weight: 800; text-decoration: none; color: white; }
+    .logo span { color: #2ecc71; }
+
+    .pay-box {
+      max-width: 540px; width: 92%; margin: 36px auto; background: white; padding: 28px;
+      border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); border: 1px solid #e2e8f0;
+    }
+    h2 { color: #0b3b60; margin-bottom: 14px; }
+    .receiver-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-left: 5px solid #0b4f8a;
+      border-radius: 8px; padding: 12px 14px; margin-bottom: 18px; font-size: 0.88rem;
+    }
+    .receiver-title { font-weight: 700; color: #0b3b60; margin-bottom: 4px; }
+    .receiver-link {
+      display: inline-block; margin-top: 6px; color: #0b4f8a; font-weight: 700;
+      word-break: break-all; text-decoration: none;
+    }
+    .receiver-link:hover { text-decoration: underline; }
+
+    .methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+    .method-btn {
+      padding: 10px 6px; border: 2px solid #cbd5e1; border-radius: 8px; background: #f8fafc;
+      font-weight: 600; font-size: 0.85rem; cursor: pointer; text-align: center;
+    }
+    .method-btn.active { border-color: #2ecc71; background: #ecfdf5; color: #065f46; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.96rem; }
+    .check-row {
+      display: flex; align-items: flex-start; gap: 8px; margin-bottom: 16px;
+      font-size: 0.85rem; color: #334155;
+    }
+    .check-row input { width: auto; margin-top: 2px; }
+    .helper-note { font-size: 0.82rem; color: #475569; margin-bottom: 14px; }
+
+    .btn-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    .btn-pay {
+      width: 100%; padding: 13px; background: #2ecc71; color: #0b3b60; border: none;
+      border-radius: 8px; font-size: 1rem; font-weight: 800; cursor: pointer;
+    }
+    .btn-pay:hover { background: #27ae60; color: white; }
+    .btn-pay:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-paypal-link {
+      padding: 13px 14px; background: #0b4f8a; color: white; border: none;
+      border-radius: 8px; font-size: 0.9rem; font-weight: 700; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+    .btn-paypal-link:hover { background: #083a66; }
+
+    .feedback {
+      margin-top: 14px; padding: 11px 13px; border-radius: 8px; font-size: 0.88rem;
+      display: none; line-height: 1.45;
+    }
+    .feedback.error { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .feedback.success { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="home.html" class="logo">BIPL <span>CONNECT</span></a>
+    <a href="home.html" style="color:white; text-decoration:none; font-weight:600;">&larr; Back</a>
+  </header>
+
+  <div class="pay-box">
+    <h2>Complete Payment</h2>
+
+    <div class="receiver-card">
+      <div class="receiver-title">Receiving Settlement Account (PayPal)</div>
+      <div style="color:#475569;">All BIPL Connect payments route settlement records to your PayPal account:</div>
+      <a
+        href="https://www.paypal.com/ncp/payment/T4DZ3349MWPFQ"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="receiver-link"
+        id="paypalReceiverLink"
+      >https://www.paypal.com/ncp/payment/T4DZ3349MWPFQ &#8599;</a>
+    </div>
+
+    <div class="methods" id="methodList">
+      <button type="button" class="method-btn active" onclick="setMethod(this, 'M-Pesa')">M-Pesa</button>
+      <button type="button" class="method-btn" onclick="setMethod(this, 'Airtel Money')">Airtel Money</button>
+      <button type="button" class="method-btn" onclick="setMethod(this, 'PayPal')">PayPal</button>
+      <button type="button" class="method-btn" onclick="setMethod(this, 'Visa / Mastercard')">Visa / Card</button>
+      <button type="button" class="method-btn" onclick="setMethod(this, 'Cashflow')">Cashflow</button>
+      <button type="button" class="method-btn" onclick="setMethod(this, 'Crypto / USDT')">Crypto / USDT</button>
+    </div>
+
+    <form onsubmit="processPayment(event)">
+      <div class="form-group">
+        <label id="accountLabel">M-Pesa Phone Number</label>
+        <input type="text" id="accountInput" placeholder="e.g. 0712 345 678 or 254712345678" required />
+      </div>
+      <div class="form-group">
+        <label>Amount (KES / USD)</label>
+        <input type="number" id="amountInput" min="1" step="any" placeholder="e.g. 2500" required />
+      </div>
+      <div class="form-group">
+        <label for="txRefInput">Transfer / Receipt Reference (optional)</label>
+        <input type="text" id="txRefInput" placeholder="e.g. Order ref or receipt ID (type 'fail' to test failed transfer)" />
+      </div>
+
+      <p class="helper-note" id="mpesaNote">
+        <strong>M-Pesa</strong> sends an STK Push prompt via <code>/api/mpesa/stkpush</code> to the phone number above.
+      </p>
+
+      <label class="check-row" id="confirmRow" style="display: none;">
+        <input type="checkbox" id="transferConfirmedCheckbox" />
+        <span>I confirm the money transfer has been completed to the receiving PayPal account (<code>T4DZ3349MWPFQ</code>) and is verified.</span>
+      </label>
+
+      <div class="btn-row">
+        <button type="submit" class="btn-pay" id="payBtn">Send M-Pesa STK Push</button>
+        <a
+          href="https://www.paypal.com/ncp/payment/T4DZ3349MWPFQ"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-paypal-link"
+        >Open PayPal &#8599;</a>
+      </div>
+    </form>
+
+    <div class="feedback" id="paymentFeedback"></div>
+  </div>
+
+  <script>
+    const PAYPAL_RECEIVING_URL = 'https://www.paypal.com/ncp/payment/T4DZ3349MWPFQ';
+    let selectedMethod = 'M-Pesa';
+    let pendingOrderInfo = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const rawPending = localStorage.getItem('bipl_pending_payment');
+      if (!rawPending) return;
+      try {
+        pendingOrderInfo = JSON.parse(rawPending);
+        if (pendingOrderInfo && pendingOrderInfo.amount) {
+          document.getElementById('amountInput').value = pendingOrderInfo.amount;
+        }
+      } catch (err) {
+        pendingOrderInfo = null;
+      }
+    });
+
+    function setMethod(btn, method) {
+      selectedMethod = method;
+      document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const label = document.getElementById('accountLabel');
+      const input = document.getElementById('accountInput');
+      const payBtn = document.getElementById('payBtn');
+      const confirmRow = document.getElementById('confirmRow');
+      const mpesaNote = document.getElementById('mpesaNote');
+
+      if (method === 'M-Pesa') {
+        label.textContent = 'M-Pesa Phone Number';
+        input.placeholder = 'e.g. 0712 345 678 or 254712345678';
+        payBtn.textContent = 'Send M-Pesa STK Push';
+        confirmRow.style.display = 'none';
+        mpesaNote.style.display = 'block';
+        return;
+      }
+
+      confirmRow.style.display = 'flex';
+      mpesaNote.style.display = 'none';
+      payBtn.textContent = `Confirm & Pay via ${method}`;
+
+      if (method === 'Airtel Money') {
+        label.textContent = 'Airtel Money Phone Number';
+        input.placeholder = 'e.g. 0732 345 678';
+      } else if (method === 'Crypto / USDT') {
+        label.textContent = 'USDT Wallet Address (TRC-20)';
+        input.placeholder = 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb';
+      } else if (method === 'PayPal') {
+        label.textContent = 'Payer PayPal Email Address';
+        input.placeholder = 'buyer@example.com';
+      } else {
+        label.textContent = `${method} Account / Card Number`;
+        input.placeholder = '4532 •••• •••• 1234';
+      }
+    }
+
+    function showFeedback(type, message) {
+      const el = document.getElementById('paymentFeedback');
+      el.className = `feedback ${type}`;
+      el.textContent = message;
+    }
+
+    function markStorageOrdersPaid(info, meta) {
+      if (!info) return;
+      const keys = [
+        { key: 'bipl_agric_orders', field: 'cropName' },
+        { key: 'bipl_elec_orders', field: 'brand' },
+        { key: 'bipl_clothes_orders', field: 'item' },
+        { key: 'bipl_household_orders', field: 'item' }
+      ];
+
+      keys.forEach(({ key, field }) => {
+        const list = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!Array.isArray(list) || !list.length) return;
+        const updated = list.map(order => {
+          const idMatch = info.orderId && order.id === info.orderId;
+          const noteMatch = !info.orderId && info.note && order[field] === info.note && order.status === 'Pending Payment';
+          if (idMatch || noteMatch) {
+            return {
+              ...order,
+              status: 'Paid',
+              receivingAccount: PAYPAL_RECEIVING_URL,
+              paymentMethod: meta.method,
+              receiptRef: meta.receiptRef
+            };
+          }
+          return order;
+        });
+        localStorage.setItem(key, JSON.stringify(updated));
+      });
+
+      localStorage.setItem('bipl_payment_paid_order', JSON.stringify({
+        orderId: info.orderId || '',
+        note: info.note || '',
+        receivingAccount: PAYPAL_RECEIVING_URL,
+        method: meta.method,
+        receiptRef: meta.receiptRef
+      }));
+      localStorage.removeItem('bipl_pending_payment');
+    }
+
+    async function handleMpesaStkPush(phone, amount, refVal) {
+      const payBtn = document.getElementById('payBtn');
+      payBtn.disabled = true;
+      payBtn.textContent = 'Sending STK Push...';
+      showFeedback('success', 'Requesting M-Pesa STK Push from Daraja...');
+
+      try {
+        const response = await fetch('/api/mpesa/stkpush', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone,
+            amount,
+            accountReference: refVal || pendingOrderInfo?.orderId || 'BIPLConnect',
+            transactionDesc: 'BIPL Payment'
+          })
+        });
+
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          showFeedback('error', result.message || 'STK Push failed. Order remains Pending Payment.');
+          return;
+        }
+
+        const checkoutId = result.data?.CheckoutRequestID || 'N/A';
+        const customerMsg = result.data?.CustomerMessage || 'Check your phone to enter your M-Pesa PIN.';
+        showFeedback(
+          'success',
+          `${customerMsg} (CheckoutRequestID: ${checkoutId}). Order remains Pending Payment until Daraja confirms completion.`
+        );
+      } catch (err) {
+        showFeedback('error', 'Could not reach backend server. Make sure "node server.js" is running and you opened http://localhost:3000/payment.html.');
+      } finally {
+        payBtn.disabled = false;
+        payBtn.textContent = 'Send M-Pesa STK Push';
+      }
+    }
+
+    async function processPayment(e) {
+      e.preventDefault();
+      const accountVal = document.getElementById('accountInput').value.trim();
+      const amountVal = Number(document.getElementById('amountInput').value);
+      const refVal = document.getElementById('txRefInput').value.trim();
+
+      if (!accountVal || !Number.isFinite(amountVal) || amountVal <= 0) {
+        showFeedback('error', 'Enter a valid account and amount. Order remains Pending Payment.');
+        return;
+      }
+
+      if (selectedMethod === 'M-Pesa') {
+        await handleMpesaStkPush(accountVal, amountVal, refVal);
+        return;
+      }
+
+      const confirmed = document.getElementById('transferConfirmedCheckbox').checked;
+
+      if (refVal.toLowerCase().includes('fail') || refVal.toLowerCase().includes('decline')) {
+        showFeedback('error', 'Transfer failed or was declined. Order remains Pending Payment—no Paid status recorded.');
+        return;
+      }
+
+      if (!confirmed) {
+        showFeedback(
+          'error',
+          'Money transfer not confirmed yet. Complete/verify your transfer to PayPal (T4DZ3349MWPFQ) and check the confirmation box—order stays Pending Payment.'
+        );
+        return;
+      }
+
+      const receiptRef = refVal || ('PP-' + Math.floor(100000 + Math.random() * 900000));
+      markStorageOrdersPaid(pendingOrderInfo, { method: selectedMethod, receiptRef });
+      showFeedback('success', `Transfer confirmed (${receiptRef}) to PayPal receiving account. Marking order as Paid...`);
+
+      const returnTarget = (pendingOrderInfo && pendingOrderInfo.returnUrl) ? pendingOrderInfo.returnUrl : 'home.html';
+      setTimeout(() => {
+        window.location.href = returnTarget;
+      }, 650);
+    }
+  </script>
+</body>
+</html>

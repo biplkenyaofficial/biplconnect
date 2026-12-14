@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIPL Connect — Clothes &amp; Apparel Marketplace</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #f0f4f8; color: #1e293b; }
+
+    /* Top Navigation */
+    header {
+      background-color: #0b4f8a;
+      color: white;
+      padding: 16px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; text-decoration: none; color: white; letter-spacing: 0.5px; }
+    .logo span { color: #2ecc71; }
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-link { color: white; text-decoration: none; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .nav-link:hover { background: rgba(255,255,255,0.12); }
+    .user-pill { background: rgba(255,255,255,0.16); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
+    .btn-sm {
+      background: white; color: #0b4f8a; border: none; padding: 7px 14px;
+      border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.85rem; text-decoration: none;
+    }
+    .btn-sm:hover { background: #e2e8f0; }
+    .btn-danger-sm {
+      background: #dc2626; color: white; border: none; padding: 7px 14px;
+      border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
+    }
+    .btn-danger-sm:hover { background: #b91c1c; }
+
+    /* Main Container */
+    main { max-width: 1120px; margin: 28px auto; padding: 0 20px; }
+    .hero-bar {
+      background: white; border: 1px solid #e2e8f0; border-left: 6px solid #2ecc71;
+      border-radius: 12px; padding: 20px 24px; margin-bottom: 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .hero-bar h1 { color: #0b3b60; font-size: 1.6rem; margin-bottom: 4px; }
+    .hero-bar p { color: #475569; font-size: 0.95rem; }
+
+    .guest-alert {
+      background: #fffbeb; border: 1px solid #f59e0b; color: #78350f;
+      padding: 16px 20px; border-radius: 10px; margin-bottom: 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+
+    /* Layout Grid */
+    .marketplace-grid { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+    .marketplace-grid.single-col { grid-template-columns: 1fr; }
+    @media (max-width: 860px) { .marketplace-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: white; border-radius: 12px; padding: 22px;
+      border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .card h2 { color: #0b4f8a; font-size: 1.2rem; margin-bottom: 14px; }
+
+    /* Form Elements */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.86rem; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 0.95rem; color: #1e293b; background: #fff;
+    }
+    input[type="file"] {
+      padding: 8px; font-size: 0.86rem; background: #f8fafc; cursor: pointer;
+    }
+    .photo-preview-box {
+      margin-top: 8px; display: none; border: 1px solid #cbd5e1;
+      border-radius: 8px; overflow: hidden; background: #f8fafc;
+    }
+    .photo-preview-box img {
+      width: 100%; height: 140px; object-fit: cover; display: block;
+    }
+    .photo-preview-actions {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 10px; font-size: 0.78rem; color: #475569; background: #f1f5f9;
+    }
+    .btn-clear-photo {
+      background: none; border: none; color: #dc2626; font-weight: 700;
+      cursor: pointer; font-size: 0.78rem;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .btn-primary {
+      width: 100%; padding: 12px; background: #0b4f8a; color: white; border: none;
+      border-radius: 8px; font-weight: 700; font-size: 0.98rem; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary:hover { background: #083a66; }
+    .btn-green {
+      background: #2ecc71; color: #0b3b60; border: none; padding: 10px 14px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; transition: 0.2s;
+    }
+    .btn-green:hover { background: #27ae60; color: white; }
+    .btn-checkout {
+      background: #0b4f8a; color: white; border: none; padding: 6px 12px;
+      border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.8rem;
+    }
+    .btn-checkout:hover { background: #083a66; }
+
+    /* Filter Bar */
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .filters input { flex: 1; min-width: 200px; }
+    .filters select { width: auto; min-width: 175px; }
+
+    /* Catalog Cards */
+    .items-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .item-card {
+      border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px;
+      background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .item-photo {
+      width: 100%; height: 155px; object-fit: cover; border-radius: 8px;
+      margin-bottom: 12px; border: 1px solid #e2e8f0; background: #f3e8ff; display: block;
+    }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .item-title { font-size: 1.1rem; font-weight: 700; color: #0b3b60; }
+    .tag {
+      font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: #dcfce7; color: #166534; white-space: nowrap;
+    }
+    .item-price { font-size: 1.15rem; font-weight: 800; color: #0b4f8a; margin: 6px 0; }
+    .item-meta { font-size: 0.85rem; color: #475569; margin-bottom: 10px; line-height: 1.45; }
+    .item-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+    .btn-delete {
+      background: transparent; border: 1px solid #ef4444; color: #dc2626;
+      padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-delete:hover { background: #fef2f2; }
+
+    /* Orders Panel */
+    .orders-section { margin-top: 24px; }
+    .orders-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .orders-header h2 { margin-bottom: 0; }
+    .order-item {
+      border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px;
+      padding: 12px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px; font-size: 0.9rem;
+    }
+    .status-badge {
+      padding: 4px 11px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;
+      display: inline-block; border: none;
+    }
+    .status-pending { background: #f97316; color: #ffffff; cursor: pointer; }
+    .status-pending:hover { background: #ea580c; }
+    .status-paid { background: #22c55e; color: #ffffff; cursor: default; }
+    .status-checked-out { background: #dcfce7; color: #166534; cursor: default; }
+
+    /* Order Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      justify-content: center; align-items: center; z-index: 100; padding: 16px;
+    }
+    .modal-box {
+      background: white; width: 100%; max-width: 430px; border-radius: 12px;
+      padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-cancel {
+      flex: 1; padding: 11px; border: 1px solid #cbd5e1; background: #f1f5f9;
+      color: #334155; border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="home.html" class="logo">BIPL <span>CONNECT</span></a>
+    <div class="nav-right">
+      <a href="home.html" class="nav-link">Home</a>
+      <a href="agric.html" class="nav-link">Agriculture</a>
+      <a href="electronics.html" class="nav-link">Electronics</a>
+      <a href="household.html" class="nav-link">Household</a>
+      <a href="payment.html" class="nav-link">Payments</a>
+      <div id="sessionArea"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero-bar">
+      <div>
+        <h1>Clothes &amp; Apparel Marketplace</h1>
+        <p id="clothesSubtitle">Direct supplier-to-buyer garment batches, wholesale bales, and verified apparel stock.</p>
+      </div>
+    </div>
+
+    <div class="guest-alert" id="guestAlert" style="display:none;">
+      <div>
+        <strong>Sign in to publish apparel or place orders:</strong> Choose whether you are a Buyer (User) or an Apparel Supplier on the login page.
+      </div>
+      <a href="login.html?module=clothes" class="btn-sm" style="background:#0b4f8a; color:white;">Go to Clothes Sign-In &rarr;</a>
+    </div>
+
+    <div class="marketplace-grid" id="clothesGridWrapper">
+      <!-- Supplier & Admin Posting Form -->
+      <section class="card" id="clothesSupplierPanel">
+        <h2>Post Apparel Listing</h2>
+        <p id="clothesHint" style="font-size:0.86rem; color:#64748b; margin-bottom:14px;">
+          Suppliers and administrators can publish wholesale clothing batches with photos, pricing, and dispatch location.
+        </p>
+
+        <form onsubmit="addClothesListing(event)">
+          <div class="form-group">
+            <label for="clothesName">Garment / Item Name</label>
+            <input type="text" id="clothesName" placeholder="e.g. Cotton Polo Shirts, Denim Jeans" required />
+          </div>
+
+          <div class="form-group">
+            <label for="clothesCategory">Category</label>
+            <select id="clothesCategory">
+              <option value="Casual & Cotton Wear">Casual &amp; Cotton Wear</option>
+              <option value="Uniforms & Institutional">Uniforms &amp; Institutional</option>
+              <option value="Workwear & PPE">Workwear &amp; PPE</option>
+              <option value="Denim & Outerwear">Denim &amp; Outerwear</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="clothesPrice">Price per Unit (KES)</label>
+            <input type="number" id="clothesPrice" min="1" placeholder="e.g. 950" required />
+          </div>
+
+          <div class="form-group">
+            <label for="clothesUnit">Unit Label</label>
+            <select id="clothesUnit">
+              <option value="piece">per piece</option>
+              <option value="bale">per bale</option>
+              <option value="pack">per pack</option>
+              <option value="set">per set</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="clothesQty">Available Quantity</label>
+            <input type="number" id="clothesQty" min="1" placeholder="e.g. 150" required />
+          </div>
+
+          <div class="form-group">
+            <label for="clothesLocation">Dispatch Hub / Location</label>
+            <input type="text" id="clothesLocation" placeholder="e.g. Mombasa, Kilifi, Nairobi" required />
+          </div>
+
+          <div class="form-group">
+            <label for="clothesPhoto">Garment Photo (Optional)</label>
+            <input type="file" id="clothesPhoto" accept="image/*" onchange="handleClothesPhotoChange(event)" />
+            <div class="photo-preview-box" id="clothesPhotoPreviewBox">
+              <img id="clothesPhotoPreviewImg" src="" alt="Apparel item preview" />
+              <div class="photo-preview-actions">
+                <span id="clothesPhotoLabel">Photo ready</span>
+                <button type="button" class="btn-clear-photo" onclick="clearClothesPhoto()">Remove photo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="clothesNotes">Fabric &amp; Sizing Notes</label>
+            <textarea id="clothesNotes" placeholder="e.g. Assorted sizes S-XXL, 100% combed cotton"></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" id="postClothesBtn">Publish Apparel Listing</button>
+        </form>
+      </section>
+
+      <!-- Buyer Catalog -->
+      <section class="card">
+        <h2>Available Clothes &amp; Apparel</h2>
+
+        <div class="filters">
+          <input type="text" id="clothesSearch" placeholder="Search by garment, fabric, or location..." oninput="renderClothes()" />
+          <select id="clothesCategoryFilter" onchange="renderClothes()">
+            <option value="ALL">All Categories</option>
+            <option value="Casual & Cotton Wear">Casual &amp; Cotton Wear</option>
+            <option value="Uniforms & Institutional">Uniforms &amp; Institutional</option>
+            <option value="Workwear & PPE">Workwear &amp; PPE</option>
+            <option value="Denim & Outerwear">Denim &amp; Outerwear</option>
+          </select>
+        </div>
+
+        <div class="items-list" id="clothesList"></div>
+      </section>
+    </div>
+
+    <!-- Orders Log -->
+    <section class="card orders-section" id="clothesOrdersSection">
+      <div class="orders-header">
+        <h2>Placed Orders</h2>
+        <button type="button" class="btn-danger-sm" id="clearClothesOrdersBtn" style="display:none;" onclick="clearClothesOrders()">Clear All Orders</button>
+      </div>
+      <div id="clothesOrdersList">
+        <p style="color:#64748b; font-size:0.92rem;">No orders placed yet. Click <strong>Order Now</strong> on any apparel listing above.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Order Modal -->
+  <div class="modal-backdrop" id="clothesOrderModal">
+    <div class="modal-box">
+      <h3 style="color:#0b3b60; margin-bottom:6px;" id="clothesOrderTitle">Order Apparel</h3>
+      <p style="font-size:0.88rem; color:#64748b; margin-bottom:14px;" id="clothesOrderSupplierInfo"></p>
+
+      <form onsubmit="submitClothesOrder(event)">
+        <div class="form-group">
+          <label for="clothesOrderQty">Quantity (<span id="clothesOrderUnitLabel">units</span>)</label>
+          <input type="number" id="clothesOrderQty" min="1" value="10" required oninput="updateClothesOrderTotal()" />
+        </div>
+
+        <div class="form-group">
+          <label for="clothesDeliveryAddress">Delivery County / Town</label>
+          <input type="text" id="clothesDeliveryAddress" placeholder="e.g. Kilifi Town, Mombasa" required />
+        </div>
+
+        <p style="font-weight:700; color:#0b4f8a; margin-top:8px;">
+          Estimated Total: KES <span id="clothesOrderTotal">0</span>
+        </p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeClothesOrderModal()">Cancel</button>
+          <button type="submit" class="btn-green" style="flex:1;">Confirm &amp; Pay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const PAYPAL_RECEIVING_URL = "https://www.paypal.com/ncp/payment/T4DZ3349MWPFQ";
+    const FALLBACK_CLOTHES_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220">
+        <rect width="400" height="220" fill="#f3e8ff"/>
+        <path d="M168 68 L188 58 H212 L232 68 L250 92 L230 104 L220 88 V138 H180 V88 L170 104 L150 92 Z" fill="#9333ea" opacity="0.22" stroke="#6b21a8" stroke-width="3" stroke-linejoin="round"/>
+        <text x="200" y="166" text-anchor="middle" fill="#6b21a8" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">Apparel &amp; Textiles</text>
+      </svg>
+    `);
+
+    const DEFAULT_CLOTHES = [
+      { id: "clt-1", name: "Breathable Cotton Polo Shirts", category: "Casual & Cotton Wear", price: 850, unit: "piece", qty: 300, location: "Mombasa", supplier: "Mombasa Textile Mills", photo: FALLBACK_CLOTHES_IMAGE, notes: "100% combed cotton polos in assorted colors and sizes." },
+      { id: "clt-2", name: "Heavyweight Denim Jeans", category: "Denim & Outerwear", price: 1450, unit: "piece", qty: 180, location: "Nakuru", supplier: "Rift Apparel Wholesale", photo: FALLBACK_CLOTHES_IMAGE, notes: "Classic straight-fit denim batches ready for retail boutiques." },
+      { id: "clt-3", name: "Industrial Safety Overalls", category: "Workwear & PPE", price: 1950, unit: "set", qty: 140, location: "Mombasa", supplier: "Coastline Workgear Ltd.", photo: FALLBACK_CLOTHES_IMAGE, notes: "Durable twill coveralls with reflective strips for factories and farms." },
+      { id: "clt-4", name: "School & Hospital Uniform Sets", category: "Uniforms & Institutional", price: 1250, unit: "set", qty: 220, location: "Kilifi", supplier: "Kilifi Garment Hub", photo: FALLBACK_CLOTHES_IMAGE, notes: "Colorfast fabric sets supplied in bulk orders for schools and clinics." }
+    ];
+
+    let activeClothesOrderItem = null;
+    let pendingClothesPhotoDataUrl = "";
+
+    function compressImageFile(file, maxSize = 800, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = event => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > height && width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else if (height >= width && height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleClothesPhotoChange(event) {
+      const file = event.target.files?.[0];
+      if (!file) {
+        clearClothesPhoto();
+        return;
+      }
+      try {
+        const compressed = await compressImageFile(file);
+        pendingClothesPhotoDataUrl = compressed;
+        document.getElementById('clothesPhotoPreviewImg').src = compressed;
+        document.getElementById('clothesPhotoLabel').textContent = file.name;
+        document.getElementById('clothesPhotoPreviewBox').style.display = 'block';
+      } catch (err) {
+        alert("Could not process that image file. Please try another photo.");
+        clearClothesPhoto();
+      }
+    }
+
+    function clearClothesPhoto() {
+      pendingClothesPhotoDataUrl = "";
+      const input = document.getElementById('clothesPhoto');
+      if (input) input.value = "";
+      const box = document.getElementById('clothesPhotoPreviewBox');
+      if (box) box.style.display = 'none';
+      const img = document.getElementById('clothesPhotoPreviewImg');
+      if (img) img.src = "";
+    }
+
+    function getUser() {
+      return JSON.parse(localStorage.getItem('bipl_user') || 'null');
+    }
+
+    function isAdmin(user) {
+      return Boolean(
+        user &&
+        (user.roleType === 'administrator' ||
+         (user.role && user.role.toLowerCase().includes('administrator')))
+      );
+    }
+
+    function isSupplier(user) {
+      return Boolean(
+        user &&
+        !isAdmin(user) &&
+        ((user.roleType && user.roleType.toLowerCase() === 'supplier') ||
+         (user.role && user.role.toLowerCase().includes('supplier')))
+      );
+    }
+
+    function getClothes() {
+      const saved = localStorage.getItem('bipl_clothes_listings');
+      if (!saved) {
+        localStorage.setItem('bipl_clothes_listings', JSON.stringify(DEFAULT_CLOTHES));
+        return [...DEFAULT_CLOTHES];
+      }
+      return JSON.parse(saved);
+    }
+
+    function saveClothes(list) {
+      try {
+        localStorage.setItem('bipl_clothes_listings', JSON.stringify(list));
+        return true;
+      } catch (err) {
+        alert("Browser storage is full. Try a smaller photo or remove older listings.");
+        return false;
+      }
+    }
+
+    function getClothesOrders() {
+      return JSON.parse(localStorage.getItem('bipl_clothes_orders') || '[]');
+    }
+
+    function saveClothesOrders(orders) {
+      localStorage.setItem('bipl_clothes_orders', JSON.stringify(orders));
+    }
+
+    function syncClothesPaymentCompletion() {
+      const paidFlag = localStorage.getItem('bipl_payment_paid_order');
+      if (!paidFlag) return;
+      try {
+        const paidInfo = JSON.parse(paidFlag);
+        const orders = getClothesOrders();
+        const updated = orders.map(o => {
+          if (paidInfo.orderId && o.id === paidInfo.orderId) {
+            return { ...o, status: 'Paid' };
+          }
+          if (!paidInfo.orderId && paidInfo.note && o.itemName === paidInfo.note && o.status === 'Pending Payment') {
+            return { ...o, status: 'Paid' };
+          }
+          return o;
+        });
+        saveClothesOrders(updated);
+        localStorage.removeItem('bipl_payment_paid_order');
+      } catch (e) {
+        localStorage.removeItem('bipl_payment_paid_order');
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('bipl_user');
+      initClothesPage();
+    }
+
+    function initClothesPage() {
+      syncClothesPaymentCompletion();
+      const user = getUser();
+      const sessionArea = document.getElementById('sessionArea');
+      const guestAlert = document.getElementById('guestAlert');
+      const supplierPanel = document.getElementById('clothesSupplierPanel');
+      const gridWrapper = document.getElementById('clothesGridWrapper');
+      const hint = document.getElementById('clothesHint');
+      const postBtn = document.getElementById('postClothesBtn');
+      const subtitle = document.getElementById('clothesSubtitle');
+      const ordersSection = document.getElementById('clothesOrdersSection');
+      const clearBtn = document.getElementById('clearClothesOrdersBtn');
+
+      if (user) {
+        guestAlert.style.display = 'none';
+        sessionArea.innerHTML = `
+          <span class="user-pill">${user.name} &bull; ${user.role}</span>
+          <button type="button" class="btn-sm" onclick="logoutUser()">Logout</button>
+        `;
+        if (isAdmin(user)) {
+          supplierPanel.style.display = 'block';
+          gridWrapper.classList.remove('single-col');
+          ordersSection.style.display = 'block';
+          clearBtn.style.display = 'inline-block';
+          subtitle.textContent = `Administrator Mode (${user.name}): manage apparel listings, clear orders, and checkout orders to deduct stock.`;
+          hint.textContent = `Posting as ${user.name} (Managerial Admin). Attach a clear photo to any garment listing.`;
+          postBtn.disabled = false;
+          postBtn.style.opacity = '1';
+        } else if (isSupplier(user)) {
+          supplierPanel.style.display = 'block';
+          gridWrapper.classList.remove('single-col');
+          ordersSection.style.display = 'none';
+          clearBtn.style.display = 'none';
+          subtitle.textContent = `Supplier Mode active for ${user.name}: publish new apparel stock and manage available units.`;
+          hint.textContent = `Posting as ${user.name}. Your item will appear immediately in the buyer catalog.`;
+          postBtn.disabled = false;
+          postBtn.style.opacity = '1';
+        } else {
+          supplierPanel.style.display = 'none';
+          gridWrapper.classList.add('single-col');
+          ordersSection.style.display = 'block';
+          clearBtn.style.display = 'none';
+          subtitle.textContent = `Buyer Mode active for ${user.name}: browse apparel from verified suppliers, place orders, and track payments.`;
+          postBtn.disabled = true;
+          postBtn.style.opacity = '0.6';
+        }
+      } else {
+        guestAlert.style.display = 'flex';
+        supplierPanel.style.display = 'block';
+        gridWrapper.classList.remove('single-col');
+        ordersSection.style.display = 'block';
+        clearBtn.style.display = 'none';
+        sessionArea.innerHTML = `<a href="login.html?module=clothes" class="btn-sm">Sign In</a>`;
+        subtitle.textContent = "Browse available apparel below, or sign in as a User or Supplier to order and post stock.";
+        hint.textContent = "Sign in as an Apparel Supplier or Administrator to publish listings.";
+        postBtn.disabled = true;
+        postBtn.style.opacity = '0.6';
+      }
+
+      renderClothes();
+      renderClothesOrders();
+    }
+
+    function addClothesListing(e) {
+      e.preventDefault();
+      const user = getUser();
+      if (!isSupplier(user) && !isAdmin(user)) {
+        alert("Please sign in as a Supplier or Administrator first to publish listings.");
+        return;
+      }
+
+      const newItem = {
+        id: "clt-" + Date.now(),
+        name: document.getElementById('clothesName').value.trim(),
+        category: document.getElementById('clothesCategory').value,
+        price: Number(document.getElementById('clothesPrice').value),
+        unit: document.getElementById('clothesUnit').value,
+        qty: Number(document.getElementById('clothesQty').value),
+        location: document.getElementById('clothesLocation').value.trim(),
+        supplier: user.name,
+        photo: pendingClothesPhotoDataUrl || FALLBACK_CLOTHES_IMAGE,
+        notes: document.getElementById('clothesNotes').value.trim() || "Freshly listed apparel batch on BIPL Connect."
+      };
+
+      const list = getClothes();
+      list.unshift(newItem);
+      if (!saveClothes(list)) return;
+      e.target.reset();
+      clearClothesPhoto();
+      renderClothes();
+    }
+
+    function deleteClothesListing(id) {
+      const updated = getClothes().filter(item => item.id !== id);
+      saveClothes(updated);
+      renderClothes();
+    }
+
+    function renderClothes() {
+      const search = document.getElementById('clothesSearch').value.trim().toLowerCase();
+      const category = document.getElementById('clothesCategoryFilter').value;
+      const listEl = document.getElementById('clothesList');
+      const user = getUser();
+
+      const filtered = getClothes().filter(item => {
+        const matchesCat = category === 'ALL' || (item.category || item.tag) === category;
+        const matchesQuery = !search ||
+          item.name.toLowerCase().includes(search) ||
+          (item.location && item.location.toLowerCase().includes(search)) ||
+          (item.supplier && item.supplier.toLowerCase().includes(search)) ||
+          ((item.category || item.tag || '').toLowerCase().includes(search));
+        return matchesCat && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p style="color:#64748b;">No apparel listings match your current search or filter.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const canDelete = user && (isAdmin(user) || item.supplier === user.name);
+        const photoSrc = item.photo || FALLBACK_CLOTHES_IMAGE;
+        const catLabel = item.category || item.tag || 'Apparel';
+        const unitLabel = item.unit || 'piece';
+        const locLabel = item.location || 'Regional Hub';
+        const notesLabel = item.notes || item.desc || '';
+
+        return `
+          <div class="item-card">
+            <div>
+              <img
+                class="item-photo"
+                src="${photoSrc}"
+                alt="${item.name}"
+                onerror="this.onerror=null; this.src='${FALLBACK_CLOTHES_IMAGE}';"
+              />
+              <div class="item-top">
+                <div class="item-title">${item.name}</div>
+                <span class="tag">${catLabel}</span>
+              </div>
+              <div class="item-price">KES ${Number(item.price || 950).toLocaleString()} <span style="font-size:0.82rem; font-weight:600; color:#475569;">/ ${unitLabel}</span></div>
+              <div class="item-meta">
+                <strong>Available:</strong> ${item.qty ?? 100} ${unitLabel}<br/>
+                <strong>Location:</strong> ${locLabel}<br/>
+                <strong>Supplier:</strong> ${item.supplier || 'Verified Supplier'}<br/>
+                <span>${notesLabel}</span>
+              </div>
+            </div>
+            <div class="item-footer">
+              <button type="button" class="btn-green" onclick="openClothesOrderModal('${item.id}')">Order Now</button>
+              ${canDelete ? `<button type="button" class="btn-delete" onclick="deleteClothesListing('${item.id}')">Remove</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openClothesOrderModal(itemId) {
+      const user = getUser();
+      if (!user) {
+        alert("Please sign in first to place an order.");
+        window.location.href = "login.html?module=clothes";
+        return;
+      }
+
+      const item = getClothes().find(entry => entry.id === itemId);
+      if (!item) return;
+
+      activeClothesOrderItem = item;
+      const unitLabel = item.unit || 'piece';
+      const avail = item.qty ?? 100;
+      const price = Number(item.price || 950);
+      document.getElementById('clothesOrderTitle').textContent = `Order: ${item.name}`;
+      document.getElementById('clothesOrderSupplierInfo').textContent = `Supplier: ${item.supplier || 'Verified Supplier'} (${item.location || 'Regional Hub'}) • KES ${price.toLocaleString()} per ${unitLabel}`;
+      document.getElementById('clothesOrderUnitLabel').textContent = unitLabel;
+      document.getElementById('clothesOrderQty').max = avail;
+      document.getElementById('clothesOrderQty').value = Math.min(10, Math.max(1, avail));
+      updateClothesOrderTotal();
+      document.getElementById('clothesOrderModal').style.display = 'flex';
+    }
+
+    function closeClothesOrderModal() {
+      document.getElementById('clothesOrderModal').style.display = 'none';
+      activeClothesOrderItem = null;
+    }
+
+    function updateClothesOrderTotal() {
+      if (!activeClothesOrderItem) return;
+      const qty = Math.max(1, Number(document.getElementById('clothesOrderQty').value) || 0);
+      const price = Number(activeClothesOrderItem.price || 950);
+      document.getElementById('clothesOrderTotal').textContent = (qty * price).toLocaleString();
+    }
+
+    function submitClothesOrder(e) {
+      e.preventDefault();
+      if (!activeClothesOrderItem) return;
+
+      const user = getUser();
+      const qty = Number(document.getElementById('clothesOrderQty').value);
+      const address = document.getElementById('clothesDeliveryAddress').value.trim();
+      const avail = activeClothesOrderItem.qty ?? 100;
+      const unitLabel = activeClothesOrderItem.unit || 'piece';
+      const price = Number(activeClothesOrderItem.price || 950);
+
+      if (qty > avail) {
+        alert(`Only ${avail} ${unitLabel} available.`);
+        return;
+      }
+
+      const total = qty * price;
+      const orders = getClothesOrders();
+      orders.unshift({
+        id: "CLT-" + Math.floor(100000 + Math.random() * 900000),
+        itemId: activeClothesOrderItem.id,
+        buyer: user.name,
+        itemName: activeClothesOrderItem.name,
+        supplier: activeClothesOrderItem.supplier || 'Verified Supplier',
+        qty,
+        unit: unitLabel,
+        address,
+        total,
+        status: "Pending Payment",
+        receivingAccount: PAYPAL_RECEIVING_URL,
+        stockDeducted: false
+      });
+      saveClothesOrders(orders);
+
+      closeClothesOrderModal();
+      renderClothes();
+      renderClothesOrders();
+    }
+
+    function goToClothesPayment(orderId) {
+      const orders = getClothesOrders();
+      const target = orders.find(o => o.id === orderId);
+      if (!target) return;
+      localStorage.setItem('bipl_pending_payment', JSON.stringify({
+        orderId: target.id,
+        amount: target.total,
+        note: target.itemName,
+        receivingAccount: PAYPAL_RECEIVING_URL,
+        returnUrl: 'clothes.html'
+      }));
+      window.location.href = 'payment.html';
+    }
+
+    function adminCheckoutClothesOrder(orderId) {
+      const user = getUser();
+      if (!isAdmin(user)) return;
+
+      const orders = getClothesOrders();
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const list = getClothes();
+      const idx = list.findIndex(entry => (order.itemId && entry.id === order.itemId) || entry.name === order.itemName);
+      if (idx !== -1) {
+        const avail = Number(list[idx].qty ?? 100);
+        if (order.qty > avail) {
+          alert(`Ordered quantity (${order.qty}) exceeds available stock (${avail}).`);
+          return;
+        }
+        list[idx] = { ...list[idx], qty: avail - order.qty };
+        saveClothes(list);
+      }
+
+      const updated = orders.map(o =>
+        o.id === orderId
+          ? { ...o, status: o.status === 'Pending Payment' ? 'Paid' : o.status, stockDeducted: true }
+          : o
+      );
+      saveClothesOrders(updated);
+      renderClothes();
+      renderClothesOrders();
+    }
+
+    function clearClothesOrders() {
+      const user = getUser();
+      if (!isAdmin(user)) return;
+      if (!confirm('Clear all apparel orders from users and suppliers?')) return;
+      localStorage.setItem('bipl_clothes_orders', JSON.stringify([]));
+      renderClothesOrders();
+    }
+
+    function renderClothesOrders() {
+      const user = getUser();
+      const allOrders = getClothesOrders();
+      const el = document.getElementById('clothesOrdersList');
+
+      const visibleOrders = isAdmin(user)
+        ? allOrders
+        : user
+          ? allOrders.filter(o => o.buyer === user.name)
+          : allOrders;
+
+      if (!visibleOrders.length) {
+        el.innerHTML = `<p style="color:#64748b; font-size:0.92rem;">No orders placed yet. Click <strong>Order Now</strong> on any apparel listing above.</p>`;
+        return;
+      }
+
+      el.innerHTML = visibleOrders.map(o => {
+        const isPending = o.status === 'Pending Payment';
+        const badgeClass = isPending ? 'status-badge status-pending' : 'status-badge status-paid';
+        const badgeClick = isPending ? `onclick="goToClothesPayment('${o.id}')"` : '';
+        const unitLabel = o.unit || 'units';
+        const checkoutBtn = isAdmin(user) && !o.stockDeducted
+          ? `<button type="button" class="btn-checkout" onclick="adminCheckoutClothesOrder('${o.id}')">Checkout (-${o.qty} ${unitLabel})</button>`
+          : (o.stockDeducted ? `<span class="status-badge status-checked-out">Checked Out</span>` : '');
+
+        return `
+          <div class="order-item">
+            <div>
+              <strong>${o.id}</strong> &mdash; ${o.itemName} (${o.qty} ${unitLabel}) from <em>${o.supplier || 'Supplier Stock'}</em><br/>
+              <span style="color:#64748b; font-size:0.84rem;">Buyer: ${o.buyer}${o.address ? ` &bull; Delivery: ${o.address}` : ''}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <strong>KES ${Number(o.total).toLocaleString()}</strong>
+              <button type="button" class="${badgeClass}" ${badgeClick}>${o.status}</button>
+              ${checkoutBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', initClothesPage);
+  </script>
+</body>
+</html>

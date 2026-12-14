@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIPL Connect — Sign In</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f0f4f8; display: flex; flex-direction: column; min-height: 100vh; }
+    header { background: #0b4f8a; color: white; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.4rem; font-weight: 800; text-decoration: none; color: white; }
+    .logo span { color: #2ecc71; }
+
+    .auth-container {
+      max-width: 440px; width: 92%; margin: 48px auto; background: white; padding: 32px;
+      border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+    h2 { color: #0b3b60; margin-bottom: 8px; text-align: center; }
+    .subtitle { color: #64748b; text-align: center; font-size: 0.92rem; margin-bottom: 24px; }
+
+    /* Role Toggle Tabs */
+    .role-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .role-btn {
+      flex: 1; padding: 12px; border: 2px solid #cbd5e1; background: #f8fafc;
+      border-radius: 8px; font-weight: 700; color: #475569; cursor: pointer; transition: 0.2s;
+    }
+    .role-btn.active { border-color: #0b4f8a; background: #eff6ff; color: #0b4f8a; }
+
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    input, select {
+      width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem;
+    }
+    .btn-submit {
+      width: 100%; padding: 14px; background: #0b4f8a; color: white; border: none;
+      border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+    .btn-submit:hover { background: #083a66; }
+    .agric-banner {
+      display: none; background: #ecfdf5; border: 1px solid #10b981; color: #065f46;
+      padding: 12px; border-radius: 8px; margin-bottom: 18px; font-size: 0.9rem;
+    }
+    .error-msg {
+      display: none; background: #fef2f2; border: 1px solid #ef4444; color: #991b1b;
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 0.88rem;
+    }
+    .switch-auth {
+      margin-top: 18px; text-align: center; font-size: 0.9rem; color: #475569;
+    }
+    .switch-auth a {
+      color: #0b4f8a; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .switch-auth a:hover { text-decoration: underline; }
+    .demo-hint {
+      margin-top: 14px; padding: 10px 12px; background: #f8fafc; border: 1px dashed #cbd5e1;
+      border-radius: 8px; font-size: 0.8rem; color: #475569; line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="home.html" class="logo">BIPL <span>CONNECT</span></a>
+    <a href="home.html" style="color:white; text-decoration:none; font-weight:600;">&larr; Back to Home</a>
+  </header>
+
+  <div class="auth-container">
+    <div id="agricBanner" class="agric-banner">
+      <strong>Agriculture Portal:</strong> Please choose whether you are signing in as a <strong>User (Buyer)</strong> or an <strong>Agric Supplier</strong>.
+    </div>
+
+    <h2 id="formHeading">Sign In to BIPL Connect</h2>
+    <p class="subtitle" id="formSubtitle">Select your account type to continue</p>
+
+    <div class="role-tabs">
+      <button type="button" class="role-btn active" id="btnUser" onclick="selectRole('User')">Sign in as User</button>
+      <button type="button" class="role-btn" id="btnSupplier" onclick="selectRole('Supplier')">Sign in as Supplier</button>
+    </div>
+
+    <div id="errorMsg" class="error-msg"></div>
+
+    <form id="authForm" onsubmit="handleAuth(event)">
+      <div class="form-group">
+        <label>Full Name or Business Name</label>
+        <input type="text" id="fullName" placeholder="e.g. Tony Stark" required />
+      </div>
+
+      <div class="form-group">
+        <label>Email or Phone Number</label>
+        <input type="text" id="contact" placeholder="e.g. +254 712 345 678" required />
+      </div>
+
+      <!-- Extra field shown only when Supplier is selected -->
+      <div class="form-group" id="supplierField" style="display:none;">
+        <label>Supply Category / Produce Type</label>
+        <select id="supplyCategory">
+          <option value="Fresh Produce & Grains (Agric)">Fresh Produce &amp; Grains (Agric)</option>
+          <option value="Livestock & Dairy (Agric)">Livestock &amp; Dairy (Agric)</option>
+          <option value="Fertilizers & Farm Inputs (Agric)">Fertilizers &amp; Farm Inputs (Agric)</option>
+          <option value="General Wholesale">General Wholesale</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required />
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">Continue as User</button>
+    </form>
+
+    <p class="switch-auth" id="switchAuthText">
+      Don't have an account? <a onclick="toggleMode()">Create one</a>
+    </p>
+  </div>
+
+  <script>
+    let currentRole = 'User';
+    let isRegisterMode = false;
+
+    // Administrator credentials live exclusively in code (not stored or verified via localStorage)
+    const ADMIN_ACCOUNT = {
+      name: 'Bradley James',
+      contact: 'jamesbradleyadmin@bipl.co.ke',
+      phone: '+254700770212',
+      password: 'vew8gp8585likuyani',
+      roleType: 'administrator',
+      category: 'administrator'
+    };
+
+    // Only non-administrator accounts are seeded in localStorage
+    const DEFAULT_ACCOUNTS = [
+      {
+        name: 'leonard lex',
+        contact: 'leonard3@bipl.co.ke',
+        phone: '+254736504185',
+        password: 'leonard3',
+        roleType: 'User',
+        category: ''
+      },
+      {
+        name: 'james bradley',
+        contact: 'jamesbradley@bipl.co.ke',
+        phone: '+254700770210',
+        password: 'vew8gp85',
+        roleType: 'Supplier',
+        category: 'Fresh Produce & Grains (Agric)'
+      }
+    ];
+
+    function getAccounts() {
+      const saved = JSON.parse(localStorage.getItem('bipl_accounts') || 'null');
+      if (!saved || !Array.isArray(saved) || saved.length === 0) {
+        const initial = DEFAULT_ACCOUNTS.filter(acc => acc.roleType !== 'administrator');
+        localStorage.setItem('bipl_accounts', JSON.stringify(initial));
+        return [...initial];
+      }
+      return saved.filter(acc => acc.roleType !== 'administrator');
+    }
+
+    function normalize(str) {
+      return (str || '').trim().toLowerCase().replace(/\s+/g, '');
+    }
+
+    function matchesAdminCodeCredentials(nameInput, contactInput, passwordInput) {
+      const nameOk = ADMIN_ACCOUNT.name.trim().toLowerCase() === nameInput.trim().toLowerCase();
+      const contactOk =
+        normalize(ADMIN_ACCOUNT.contact) === normalize(contactInput) ||
+        normalize(ADMIN_ACCOUNT.phone) === normalize(contactInput);
+      const passwordOk = ADMIN_ACCOUNT.password === passwordInput;
+      return nameOk && contactOk && passwordOk;
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorMsg');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function clearError() {
+      const el = document.getElementById('errorMsg');
+      el.textContent = '';
+      el.style.display = 'none';
+    }
+
+    // Detect if user came from the Agriculture button
+    const params = new URLSearchParams(window.location.search);
+    const isAgricPortal = params.get('module') === 'agric';
+    if (isAgricPortal) {
+      document.getElementById('agricBanner').style.display = 'block';
+      document.getElementById('formHeading').textContent = 'BIPL Agriculture Portal';
+    }
+
+    function selectRole(role) {
+      currentRole = role;
+      clearError();
+      document.getElementById('btnUser').classList.toggle('active', role === 'User');
+      document.getElementById('btnSupplier').classList.toggle('active', role === 'Supplier');
+      document.getElementById('supplierField').style.display = role === 'Supplier' ? 'block' : 'none';
+      updateActionLabels();
+    }
+
+    function updateActionLabels() {
+      document.getElementById('submitBtn').textContent = isRegisterMode
+        ? `Create ${currentRole} Account`
+        : `Continue as ${currentRole}`;
+      document.getElementById('btnUser').textContent = isRegisterMode ? 'Register as User' : 'Sign in as User';
+      document.getElementById('btnSupplier').textContent = isRegisterMode ? 'Register as Supplier' : 'Sign in as Supplier';
+    }
+
+    function toggleMode() {
+      isRegisterMode = !isRegisterMode;
+      clearError();
+
+      if (isRegisterMode) {
+        document.getElementById('formHeading').textContent = 'Create a BIPL Connect Account';
+        document.getElementById('formSubtitle').textContent = 'Fill in your details to register';
+        document.getElementById('switchAuthText').innerHTML =
+          'Already have an account? <a onclick="toggleMode()">Sign in</a>';
+      } else {
+        document.getElementById('formHeading').textContent = isAgricPortal
+          ? 'BIPL Agriculture Portal'
+          : 'Sign In to BIPL Connect';
+        document.getElementById('formSubtitle').textContent = 'Select your account type to continue';
+        document.getElementById('switchAuthText').innerHTML =
+          "Don't have an account? <a onclick=\"toggleMode()\">Create one</a>";
+      }
+      updateActionLabels();
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      clearError();
+
+      const nameInput = document.getElementById('fullName').value.trim();
+      const contactInput = document.getElementById('contact').value.trim();
+      const passwordInput = document.getElementById('password').value;
+      const category = document.getElementById('supplyCategory').value;
+
+      if (isRegisterMode) {
+        if (passwordInput.length < 4) {
+          showError('Password must be at least 4 characters long.');
+          return;
+        }
+
+        const isAdminAttempt =
+          nameInput.toLowerCase() === ADMIN_ACCOUNT.name.toLowerCase() ||
+          normalize(contactInput) === normalize(ADMIN_ACCOUNT.contact) ||
+          normalize(contactInput) === normalize(ADMIN_ACCOUNT.phone);
+
+        if (isAdminAttempt) {
+          showError('No additional administrator or managerial accounts are allowed.');
+          return;
+        }
+
+        const accounts = getAccounts();
+        const alreadyExists = accounts.some(acc =>
+          normalize(acc.contact) === normalize(contactInput) ||
+          normalize(acc.phone) === normalize(contactInput)
+        );
+
+        if (alreadyExists) {
+          showError('An account with that email or phone number already exists. Please sign in instead.');
+          return;
+        }
+
+        const newAccount = {
+          name: nameInput,
+          contact: contactInput,
+          phone: contactInput,
+          password: passwordInput,
+          roleType: currentRole,
+          category: currentRole === 'Supplier' ? category : ''
+        };
+
+        accounts.push(newAccount);
+        localStorage.setItem('bipl_accounts', JSON.stringify(accounts));
+
+        const roleLabel = currentRole === 'Supplier' ? `Agric Supplier: ${category}` : 'User';
+        localStorage.setItem('bipl_user', JSON.stringify({
+          name: newAccount.name,
+          role: roleLabel,
+          roleType: currentRole
+        }));
+
+        alert(`Account created! Welcome, ${newAccount.name} (${roleLabel}).`);
+        window.location.href = 'home.html';
+        return;
+      }
+
+      // Automatic administrator sign-in verified solely against ADMIN_ACCOUNT in code
+      if (matchesAdminCodeCredentials(nameInput, contactInput, passwordInput)) {
+        const roleLabel = 'Administrator (Manager)';
+        localStorage.setItem('bipl_user', JSON.stringify({
+          name: ADMIN_ACCOUNT.name,
+          role: roleLabel,
+          roleType: 'administrator',
+          category: 'administrator'
+        }));
+
+        alert(`Welcome, ${ADMIN_ACCOUNT.name}! Signed in as ${roleLabel}.`);
+        window.location.href = 'home.html';
+        return;
+      }
+
+      // Non-administrator accounts (User / Supplier) verified against localStorage
+      const accounts = getAccounts();
+      const nameMatches = acc => acc.name.trim().toLowerCase() === nameInput.toLowerCase();
+      const contactMatches = acc =>
+        normalize(acc.contact) === normalize(contactInput) ||
+        normalize(acc.phone) === normalize(contactInput);
+      const passwordMatches = acc => acc.password === passwordInput;
+
+      const matchedAccount = accounts.find(acc =>
+        nameMatches(acc) &&
+        contactMatches(acc) &&
+        passwordMatches(acc) &&
+        acc.roleType === currentRole
+      );
+
+      if (!matchedAccount) {
+        showError(
+          `Invalid ${currentRole.toLowerCase()} credentials. Check your name, email/phone number, password, and selected account role.`
+        );
+        return;
+      }
+
+      const roleLabel =
+        currentRole === 'Supplier'
+          ? `Agric Supplier: ${category || matchedAccount.category || 'General Wholesale'}`
+          : 'User';
+
+      localStorage.setItem('bipl_user', JSON.stringify({
+        name: matchedAccount.name,
+        role: roleLabel,
+        roleType: currentRole,
+        category: currentRole === 'Supplier' ? (category || matchedAccount.category || 'General Wholesale') : ''
+      }));
+
+      alert(`Welcome, ${matchedAccount.name}! Signed in as ${roleLabel}.`);
+      window.location.href = 'home.html';
+    }
+  </script>
+</body>
+</html>

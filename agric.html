@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIPL Connect — Agriculture Marketplace</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #f0f4f8; color: #1e293b; }
+
+    /* Top Navigation */
+    header {
+      background-color: #0b4f8a;
+      color: white;
+      padding: 16px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; text-decoration: none; color: white; letter-spacing: 0.5px; }
+    .logo span { color: #2ecc71; }
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-link { color: white; text-decoration: none; font-weight: 600; font-size: 0.92rem; padding: 6px 10px; border-radius: 6px; }
+    .nav-link:hover { background: rgba(255,255,255,0.12); }
+    .user-pill { background: rgba(255,255,255,0.16); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
+    .btn-sm {
+      background: white; color: #0b4f8a; border: none; padding: 7px 14px;
+      border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.85rem; text-decoration: none;
+    }
+    .btn-sm:hover { background: #e2e8f0; }
+    .btn-danger-sm {
+      background: #dc2626; color: white; border: none; padding: 7px 14px;
+      border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
+    }
+    .btn-danger-sm:hover { background: #b91c1c; }
+
+    /* Main Container */
+    main { max-width: 1120px; margin: 28px auto; padding: 0 20px; }
+    .hero-bar {
+      background: white; border: 1px solid #e2e8f0; border-left: 6px solid #2ecc71;
+      border-radius: 12px; padding: 20px 24px; margin-bottom: 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .hero-bar h1 { color: #0b3b60; font-size: 1.6rem; margin-bottom: 4px; }
+    .hero-bar p { color: #475569; font-size: 0.95rem; }
+
+    .guest-alert {
+      background: #fffbeb; border: 1px solid #f59e0b; color: #78350f;
+      padding: 16px 20px; border-radius: 10px; margin-bottom: 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+
+    /* Layout Grid */
+    .marketplace-grid { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+    .marketplace-grid.single-col { grid-template-columns: 1fr; }
+    @media (max-width: 860px) { .marketplace-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: white; border-radius: 12px; padding: 22px;
+      border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .card h2 { color: #0b4f8a; font-size: 1.2rem; margin-bottom: 14px; }
+
+    /* Form Elements */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.86rem; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 0.95rem; color: #1e293b; background: #fff;
+    }
+    input[type="file"] {
+      padding: 8px; font-size: 0.86rem; background: #f8fafc; cursor: pointer;
+    }
+    .photo-preview-box {
+      margin-top: 8px; display: none; border: 1px solid #cbd5e1;
+      border-radius: 8px; overflow: hidden; background: #f8fafc;
+    }
+    .photo-preview-box img {
+      width: 100%; height: 140px; object-fit: cover; display: block;
+    }
+    .photo-preview-actions {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 10px; font-size: 0.78rem; color: #475569; background: #f1f5f9;
+    }
+    .btn-clear-photo {
+      background: none; border: none; color: #dc2626; font-weight: 700;
+      cursor: pointer; font-size: 0.78rem;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .btn-primary {
+      width: 100%; padding: 12px; background: #0b4f8a; color: white; border: none;
+      border-radius: 8px; font-weight: 700; font-size: 0.98rem; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary:hover { background: #083a66; }
+    .btn-green {
+      background: #2ecc71; color: #0b3b60; border: none; padding: 10px 14px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; transition: 0.2s;
+    }
+    .btn-green:hover { background: #27ae60; color: white; }
+    .btn-checkout {
+      background: #0b4f8a; color: white; border: none; padding: 6px 12px;
+      border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.8rem;
+    }
+    .btn-checkout:hover { background: #083a66; }
+
+    /* Filter Bar */
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .filters input { flex: 1; min-width: 200px; }
+    .filters select { width: auto; min-width: 165px; }
+
+    /* Crop Cards */
+    .crops-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .crop-card {
+      border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px;
+      background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .crop-photo {
+      width: 100%; height: 155px; object-fit: cover; border-radius: 8px;
+      margin-bottom: 12px; border: 1px solid #e2e8f0; background: #e2e8f0; display: block;
+    }
+    .crop-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .crop-title { font-size: 1.1rem; font-weight: 700; color: #0b3b60; }
+    .tag {
+      font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: #dcfce7; color: #166534; white-space: nowrap;
+    }
+    .crop-price { font-size: 1.15rem; font-weight: 800; color: #0b4f8a; margin: 6px 0; }
+    .crop-meta { font-size: 0.85rem; color: #475569; margin-bottom: 10px; line-height: 1.45; }
+    .crop-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+    .btn-delete {
+      background: transparent; border: 1px solid #ef4444; color: #dc2626;
+      padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-delete:hover { background: #fef2f2; }
+
+    /* Orders Panel */
+    .orders-section { margin-top: 24px; }
+    .orders-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .orders-header h2 { margin-bottom: 0; }
+    .order-item {
+      border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px;
+      padding: 12px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px; font-size: 0.9rem;
+    }
+    .status-badge {
+      padding: 4px 11px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;
+      display: inline-block; border: none;
+    }
+    .status-pending {
+      background: #f97316; color: #ffffff; cursor: pointer;
+    }
+    .status-pending:hover {
+      background: #ea580c;
+    }
+    .status-paid {
+      background: #22c55e; color: #ffffff; cursor: default;
+    }
+    .status-checked-out {
+      background: #dcfce7; color: #166534; cursor: default;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      justify-content: center; align-items: center; z-index: 100; padding: 16px;
+    }
+    .modal-box {
+      background: white; width: 100%; max-width: 430px; border-radius: 12px;
+      padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-cancel {
+      flex: 1; padding: 11px; border: 1px solid #cbd5e1; background: #f1f5f9;
+      color: #334155; border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="home.html" class="logo">BIPL <span>CONNECT</span></a>
+    <div class="nav-right">
+      <a href="home.html" class="nav-link">Home</a>
+      <a href="electronics.html" class="nav-link">Electronics</a>
+      <a href="household.html" class="nav-link">Household</a>
+      <a href="clothes.html" class="nav-link">Clothes</a>
+      <a href="payment.html" class="nav-link">Payments</a>
+      <div id="sessionArea"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero-bar">
+      <div>
+        <h1>Agriculture Marketplace</h1>
+        <p id="roleSubtitle">Direct farm-to-buyer produce listings, bulk orders, and verified supplier stock.</p>
+      </div>
+    </div>
+
+    <div class="guest-alert" id="guestAlert" style="display:none;">
+      <div>
+        <strong>Sign in to post crops or place orders:</strong> Choose whether you are a Buyer (User) or an Agric Supplier on the login page.
+      </div>
+      <a href="login.html?module=agric" class="btn-sm" style="background:#0b4f8a; color:white;">Go to Agric Sign-In &rarr;</a>
+    </div>
+
+    <div class="marketplace-grid" id="marketplaceGrid">
+      <!-- Supplier & Admin Posting Form -->
+      <section class="card" id="supplierPanel">
+        <h2>Post Crop Listing</h2>
+        <p id="supplierHint" style="font-size:0.86rem; color:#64748b; margin-bottom:14px;">
+          Suppliers and administrators can publish fresh harvest batches with photos, pricing, and location.
+        </p>
+
+        <form onsubmit="addCropListing(event)">
+          <div class="form-group">
+            <label for="cropName">Crop / Produce Name</label>
+            <input type="text" id="cropName" placeholder="e.g. White Maize, Red Onions, Mangoes" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cropCategory">Category</label>
+            <select id="cropCategory">
+              <option value="Grains & Cereals">Grains &amp; Cereals</option>
+              <option value="Vegetables">Vegetables</option>
+              <option value="Fruits">Fruits</option>
+              <option value="Tubers & Farm Inputs">Tubers &amp; Farm Inputs</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cropPrice">Price per Unit (KES)</label>
+            <input type="number" id="cropPrice" min="1" placeholder="e.g. 65" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cropUnit">Unit Label</label>
+            <select id="cropUnit">
+              <option value="kg">per kg</option>
+              <option value="90kg bag">per 90kg bag</option>
+              <option value="crate">per crate</option>
+              <option value="bunch">per bunch</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cropQty">Available Quantity</label>
+            <input type="number" id="cropQty" min="1" placeholder="e.g. 500" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cropLocation">Farm / Dispatch Location</label>
+            <input type="text" id="cropLocation" placeholder="e.g. Kilifi, Eldoret, Kitale" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cropPhoto">Crop / Produce Photo (Optional)</label>
+            <input type="file" id="cropPhoto" accept="image/*" onchange="handleCropPhotoChange(event)" />
+            <div class="photo-preview-box" id="cropPhotoPreviewBox">
+              <img id="cropPhotoPreviewImg" src="" alt="Crop photo preview" />
+              <div class="photo-preview-actions">
+                <span id="cropPhotoLabel">Photo ready</span>
+                <button type="button" class="btn-clear-photo" onclick="clearCropPhoto()">Remove photo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cropNotes">Quality &amp; Harvest Notes</label>
+            <textarea id="cropNotes" placeholder="e.g. Sun-dried, moisture under 13%, ready for pickup"></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" id="postCropBtn">Publish Crop Listing</button>
+        </form>
+      </section>
+
+      <!-- Buyer Catalog -->
+      <section class="card">
+        <h2>Available Crops &amp; Produce</h2>
+
+        <div class="filters">
+          <input type="text" id="cropSearch" placeholder="Search by crop or location..." oninput="renderCrops()" />
+          <select id="categoryFilter" onchange="renderCrops()">
+            <option value="ALL">All Categories</option>
+            <option value="Grains & Cereals">Grains &amp; Cereals</option>
+            <option value="Vegetables">Vegetables</option>
+            <option value="Fruits">Fruits</option>
+            <option value="Tubers & Farm Inputs">Tubers &amp; Farm Inputs</option>
+          </select>
+        </div>
+
+        <div class="crops-list" id="cropsList"></div>
+      </section>
+    </div>
+
+    <!-- Orders Log -->
+    <section class="card orders-section" id="ordersSection">
+      <div class="orders-header">
+        <h2>Placed Orders</h2>
+        <button type="button" class="btn-danger-sm" id="clearOrdersBtn" style="display:none;" onclick="clearAllOrders()">Clear All Orders</button>
+      </div>
+      <div id="ordersList">
+        <p style="color:#64748b; font-size:0.92rem;">No orders placed yet. Click <strong>Order Now</strong> on any crop listing above.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Order Modal -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal-box">
+      <h3 style="color:#0b3b60; margin-bottom:6px;" id="orderCropTitle">Order Crop</h3>
+      <p style="font-size:0.88rem; color:#64748b; margin-bottom:14px;" id="orderSupplierInfo"></p>
+
+      <form onsubmit="submitOrder(event)">
+        <div class="form-group">
+          <label for="orderQty">Quantity (<span id="orderUnitLabel">units</span>)</label>
+          <input type="number" id="orderQty" min="1" value="10" required oninput="updateOrderTotal()" />
+        </div>
+
+        <div class="form-group">
+          <label for="deliveryAddress">Delivery County / Town</label>
+          <input type="text" id="deliveryAddress" placeholder="e.g. Kilifi Town, Mombasa" required />
+        </div>
+
+        <p style="font-weight:700; color:#0b4f8a; margin-top:8px;">
+          Estimated Total: KES <span id="orderTotal">0</span>
+        </p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeOrderModal()">Cancel</button>
+          <button type="submit" class="btn-green" style="flex:1;">Confirm &amp; Pay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const PAYPAL_RECEIVING_URL = "https://www.paypal.com/ncp/payment/T4DZ3349MWPFQ";
+    const FALLBACK_CROP_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220">
+        <rect width="400" height="220" fill="#dcfce7"/>
+        <circle cx="200" cy="95" r="36" fill="#22c55e" opacity="0.25"/>
+        <path d="M200 66 C214 82, 214 106, 200 122 C186 106, 186 82, 200 66 Z" fill="#15803d"/>
+        <text x="200" y="158" text-anchor="middle" fill="#166534" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">Fresh Farm Produce</text>
+      </svg>
+    `);
+
+    const DEFAULT_CROPS = [
+      {
+        id: "crop-1",
+        name: "Grade-1 White Maize",
+        category: "Grains & Cereals",
+        price: 4200,
+        unit: "90kg bag",
+        qty: 120,
+        location: "Kitale, Trans Nzoia",
+        supplier: "Highland Grain Growers",
+        photo: FALLBACK_CROP_IMAGE,
+        notes: "Clean, properly dried, bulk sacks ready."
+      },
+      {
+        id: "crop-2",
+        name: "Ngowe Mangoes",
+        category: "Fruits",
+        price: 80,
+        unit: "kg",
+        qty: 850,
+        location: "Kilifi County",
+        supplier: "Coastal Orchard Co-op",
+        photo: FALLBACK_CROP_IMAGE,
+        notes: "Sweet ripe batches harvested for wholesale crates."
+      },
+      {
+        id: "crop-3",
+        name: "Red Creole Onions",
+        category: "Vegetables",
+        price: 95,
+        unit: "kg",
+        qty: 600,
+        location: "Kajiado",
+        supplier: "Rift Valley Veg Hub",
+        photo: FALLBACK_CROP_IMAGE,
+        notes: "Firm bulbs, long shelf life for retail resellers."
+      },
+      {
+        id: "crop-4",
+        name: "Irish Potatoes (Shangi)",
+        category: "Tubers & Farm Inputs",
+        price: 3400,
+        unit: "90kg bag",
+        qty: 95,
+        location: "Nyandarua",
+        supplier: "Aberdare Farms",
+        photo: FALLBACK_CROP_IMAGE,
+        notes: "Washed and sorted medium-to-large tubers."
+      }
+    ];
+
+    let activeOrderCrop = null;
+    let pendingCropPhotoDataUrl = "";
+
+    function compressImageFile(file, maxSize = 800, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = event => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > height && width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else if (height >= width && height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleCropPhotoChange(event) {
+      const file = event.target.files?.[0];
+      if (!file) {
+        clearCropPhoto();
+        return;
+      }
+      try {
+        const compressed = await compressImageFile(file);
+        pendingCropPhotoDataUrl = compressed;
+        document.getElementById('cropPhotoPreviewImg').src = compressed;
+        document.getElementById('cropPhotoLabel').textContent = file.name;
+        document.getElementById('cropPhotoPreviewBox').style.display = 'block';
+      } catch (err) {
+        alert("Could not process that image file. Please try another photo.");
+        clearCropPhoto();
+      }
+    }
+
+    function clearCropPhoto() {
+      pendingCropPhotoDataUrl = "";
+      const input = document.getElementById('cropPhoto');
+      if (input) input.value = "";
+      const box = document.getElementById('cropPhotoPreviewBox');
+      if (box) box.style.display = 'none';
+      const img = document.getElementById('cropPhotoPreviewImg');
+      if (img) img.src = "";
+    }
+
+    function getUser() {
+      return JSON.parse(localStorage.getItem('bipl_user') || 'null');
+    }
+
+    function isAdmin(user) {
+      return Boolean(
+        user &&
+        (user.roleType === 'administrator' ||
+         (user.role && user.role.toLowerCase().includes('administrator')))
+      );
+    }
+
+    function isSupplier(user) {
+      return Boolean(
+        user &&
+        !isAdmin(user) &&
+        ((user.roleType && user.roleType.toLowerCase() === 'supplier') ||
+         (user.role && user.role.toLowerCase().includes('supplier')))
+      );
+    }
+
+    function getCrops() {
+      const saved = localStorage.getItem('bipl_agric_crops');
+      if (!saved) {
+        localStorage.setItem('bipl_agric_crops', JSON.stringify(DEFAULT_CROPS));
+        return [...DEFAULT_CROPS];
+      }
+      return JSON.parse(saved);
+    }
+
+    function saveCrops(crops) {
+      try {
+        localStorage.setItem('bipl_agric_crops', JSON.stringify(crops));
+        return true;
+      } catch (err) {
+        alert("Browser storage is full. Try a smaller photo or remove older listings.");
+        return false;
+      }
+    }
+
+    function getOrders() {
+      return JSON.parse(localStorage.getItem('bipl_agric_orders') || '[]');
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem('bipl_agric_orders', JSON.stringify(orders));
+    }
+
+    function syncPaymentCompletionFromStorage() {
+      const paidFlag = localStorage.getItem('bipl_payment_paid_order');
+      if (!paidFlag) return;
+      try {
+        const paidInfo = JSON.parse(paidFlag);
+        const orders = getOrders();
+        const updated = orders.map(o => {
+          if (paidInfo.orderId && o.id === paidInfo.orderId) {
+            return { ...o, status: 'Paid' };
+          }
+          if (!paidInfo.orderId && paidInfo.note && o.cropName === paidInfo.note && o.status === 'Pending Payment') {
+            return { ...o, status: 'Paid' };
+          }
+          return o;
+        });
+        saveOrders(updated);
+        localStorage.removeItem('bipl_payment_paid_order');
+      } catch (err) {
+        localStorage.removeItem('bipl_payment_paid_order');
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('bipl_user');
+      initPage();
+    }
+
+    function initPage() {
+      syncPaymentCompletionFromStorage();
+      const user = getUser();
+      const sessionArea = document.getElementById('sessionArea');
+      const guestAlert = document.getElementById('guestAlert');
+      const supplierPanel = document.getElementById('supplierPanel');
+      const marketplaceGrid = document.getElementById('marketplaceGrid');
+      const supplierHint = document.getElementById('supplierHint');
+      const postBtn = document.getElementById('postCropBtn');
+      const subtitle = document.getElementById('roleSubtitle');
+      const ordersSection = document.getElementById('ordersSection');
+      const clearOrdersBtn = document.getElementById('clearOrdersBtn');
+
+      if (user) {
+        guestAlert.style.display = 'none';
+        sessionArea.innerHTML = `
+          <span class="user-pill">${user.name} &bull; ${user.role}</span>
+          <button type="button" class="btn-sm" onclick="logoutUser()">Logout</button>
+        `;
+
+        if (isAdmin(user)) {
+          supplierPanel.style.display = 'block';
+          marketplaceGrid.classList.remove('single-col');
+          ordersSection.style.display = 'block';
+          clearOrdersBtn.style.display = 'inline-block';
+          subtitle.textContent = `Administrator Mode (${user.name}): manage listings, clear orders, and checkout orders to deduct stock.`;
+          supplierHint.textContent = `Posting as ${user.name} (Managerial Admin). You can attach a photo to any crop listing.`;
+          postBtn.disabled = false;
+          postBtn.style.opacity = '1';
+        } else if (isSupplier(user)) {
+          supplierPanel.style.display = 'block';
+          marketplaceGrid.classList.remove('single-col');
+          ordersSection.style.display = 'none';
+          clearOrdersBtn.style.display = 'none';
+          subtitle.textContent = `Supplier Mode active for ${user.name}: publish new crop batches and manage available stock.`;
+          supplierHint.textContent = `Posting as ${user.name}. Attach a clear crop photo so buyers can inspect your produce.`;
+          postBtn.disabled = false;
+          postBtn.style.opacity = '1';
+        } else {
+          supplierPanel.style.display = 'none';
+          marketplaceGrid.classList.add('single-col');
+          ordersSection.style.display = 'block';
+          clearOrdersBtn.style.display = 'none';
+          subtitle.textContent = `Buyer Mode active for ${user.name}: browse crops from verified suppliers, place orders, and track your payments.`;
+          postBtn.disabled = true;
+          postBtn.style.opacity = '0.6';
+        }
+      } else {
+        guestAlert.style.display = 'flex';
+        supplierPanel.style.display = 'block';
+        marketplaceGrid.classList.remove('single-col');
+        ordersSection.style.display = 'block';
+        clearOrdersBtn.style.display = 'none';
+        sessionArea.innerHTML = `<a href="login.html?module=agric" class="btn-sm">Sign In</a>`;
+        subtitle.textContent = "Browse available produce below, or sign in as a User or Supplier to order and post stock.";
+        supplierHint.textContent = "Sign in as an Agric Supplier or Administrator to publish new crop listings.";
+        postBtn.disabled = true;
+        postBtn.style.opacity = '0.6';
+      }
+
+      renderCrops();
+      renderOrders();
+    }
+
+    function addCropListing(e) {
+      e.preventDefault();
+      const user = getUser();
+      if (!isSupplier(user) && !isAdmin(user)) {
+        alert("Please sign in as an Agric Supplier or Administrator first to post crop listings.");
+        return;
+      }
+
+      const newCrop = {
+        id: "crop-" + Date.now(),
+        name: document.getElementById('cropName').value.trim(),
+        category: document.getElementById('cropCategory').value,
+        price: Number(document.getElementById('cropPrice').value),
+        unit: document.getElementById('cropUnit').value,
+        qty: Number(document.getElementById('cropQty').value),
+        location: document.getElementById('cropLocation').value.trim(),
+        supplier: user.name,
+        photo: pendingCropPhotoDataUrl || FALLBACK_CROP_IMAGE,
+        notes: document.getElementById('cropNotes').value.trim() || "Freshly listed on BIPL Connect."
+      };
+
+      const crops = getCrops();
+      crops.unshift(newCrop);
+      if (!saveCrops(crops)) return;
+      e.target.reset();
+      clearCropPhoto();
+      renderCrops();
+    }
+
+    function deleteCrop(id) {
+      const crops = getCrops().filter(c => c.id !== id);
+      saveCrops(crops);
+      renderCrops();
+    }
+
+    function renderCrops() {
+      const search = document.getElementById('cropSearch').value.trim().toLowerCase();
+      const category = document.getElementById('categoryFilter').value;
+      const listEl = document.getElementById('cropsList');
+      const user = getUser();
+
+      const filtered = getCrops().filter(c => {
+        const matchesCat = category === 'ALL' || c.category === category;
+        const matchesQuery = !search ||
+          c.name.toLowerCase().includes(search) ||
+          c.location.toLowerCase().includes(search) ||
+          c.supplier.toLowerCase().includes(search);
+        return matchesCat && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p style="color:#64748b;">No crops match your current search or filter.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(crop => {
+        const canDelete = user && (isAdmin(user) || crop.supplier === user.name);
+        const photoSrc = crop.photo || FALLBACK_CROP_IMAGE;
+        return `
+          <div class="crop-card">
+            <div>
+              <img
+                class="crop-photo"
+                src="${photoSrc}"
+                alt="${crop.name}"
+                onerror="this.onerror=null; this.src='${FALLBACK_CROP_IMAGE}';"
+              />
+              <div class="crop-top">
+                <div class="crop-title">${crop.name}</div>
+                <span class="tag">${crop.category}</span>
+              </div>
+              <div class="crop-price">KES ${crop.price.toLocaleString()} <span style="font-size:0.82rem; font-weight:600; color:#475569;">/ ${crop.unit}</span></div>
+              <div class="crop-meta">
+                <strong>Available:</strong> ${crop.qty} ${crop.unit}<br/>
+                <strong>Location:</strong> ${crop.location}<br/>
+                <strong>Supplier:</strong> ${crop.supplier}<br/>
+                <span>${crop.notes}</span>
+              </div>
+            </div>
+            <div class="crop-footer">
+              <button type="button" class="btn-green" onclick="openOrderModal('${crop.id}')">Order Now</button>
+              ${canDelete ? `<button type="button" class="btn-delete" onclick="deleteCrop('${crop.id}')">Remove</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openOrderModal(cropId) {
+      const user = getUser();
+      if (!user) {
+        alert("Please sign in first to place an order.");
+        window.location.href = "login.html?module=agric";
+        return;
+      }
+
+      const crop = getCrops().find(c => c.id === cropId);
+      if (!crop) return;
+
+      activeOrderCrop = crop;
+      document.getElementById('orderCropTitle').textContent = `Order: ${crop.name}`;
+      document.getElementById('orderSupplierInfo').textContent = `Supplier: ${crop.supplier} (${crop.location}) • KES ${crop.price} per ${crop.unit}`;
+      document.getElementById('orderUnitLabel').textContent = crop.unit;
+      document.getElementById('orderQty').max = crop.qty;
+      document.getElementById('orderQty').value = Math.min(5, crop.qty);
+      updateOrderTotal();
+      document.getElementById('orderModal').style.display = 'flex';
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').style.display = 'none';
+      activeOrderCrop = null;
+    }
+
+    function updateOrderTotal() {
+      if (!activeOrderCrop) return;
+      const qty = Math.max(1, Number(document.getElementById('orderQty').value) || 0);
+      document.getElementById('orderTotal').textContent = (qty * activeOrderCrop.price).toLocaleString();
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (!activeOrderCrop) return;
+
+      const user = getUser();
+      const qty = Number(document.getElementById('orderQty').value);
+      const address = document.getElementById('deliveryAddress').value.trim();
+
+      if (qty > activeOrderCrop.qty) {
+        alert(`Only ${activeOrderCrop.qty} ${activeOrderCrop.unit} available.`);
+        return;
+      }
+
+      const total = qty * activeOrderCrop.price;
+      const orders = getOrders();
+      orders.unshift({
+        id: "ORD-" + Math.floor(100000 + Math.random() * 900000),
+        cropId: activeOrderCrop.id,
+        buyer: user.name,
+        cropName: activeOrderCrop.name,
+        supplier: activeOrderCrop.supplier,
+        qty,
+        unit: activeOrderCrop.unit,
+        address,
+        total,
+        status: "Pending Payment",
+        receivingAccount: PAYPAL_RECEIVING_URL,
+        stockDeducted: false
+      });
+      saveOrders(orders);
+
+      closeOrderModal();
+      renderCrops();
+      renderOrders();
+    }
+
+    function goToPaymentForOrder(orderId) {
+      const orders = getOrders();
+      const target = orders.find(o => o.id === orderId);
+      if (!target) return;
+      localStorage.setItem('bipl_pending_payment', JSON.stringify({
+        orderId: target.id,
+        amount: target.total,
+        note: target.cropName,
+        receivingAccount: PAYPAL_RECEIVING_URL,
+        returnUrl: 'agric.html'
+      }));
+      window.location.href = 'payment.html';
+    }
+
+    function markOrderPaid(orderId) {
+      const orders = getOrders().map(o => o.id === orderId ? { ...o, status: 'Paid' } : o);
+      saveOrders(orders);
+      renderOrders();
+    }
+
+    function adminCheckoutOrder(orderId) {
+      const user = getUser();
+      if (!isAdmin(user)) return;
+
+      const orders = getOrders();
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const crops = getCrops();
+      const cropIdx = crops.findIndex(c =>
+        (order.cropId && c.id === order.cropId) ||
+        (c.name === order.cropName && c.supplier === order.supplier)
+      );
+
+      if (cropIdx !== -1) {
+        const currentQty = Number(crops[cropIdx].qty) || 0;
+        if (order.qty > currentQty) {
+          alert(`Cannot checkout: ordered quantity (${order.qty} ${order.unit}) exceeds remaining listed stock (${currentQty} ${crops[cropIdx].unit}).`);
+          return;
+        }
+        crops[cropIdx] = { ...crops[cropIdx], qty: currentQty - order.qty };
+        saveCrops(crops);
+      }
+
+      const updatedOrders = orders.map(o =>
+        o.id === orderId
+          ? { ...o, status: o.status === 'Pending Payment' ? 'Paid' : o.status, stockDeducted: true }
+          : o
+      );
+      saveOrders(updatedOrders);
+      renderCrops();
+      renderOrders();
+    }
+
+    function clearAllOrders() {
+      const user = getUser();
+      if (!isAdmin(user)) return;
+      if (!confirm('Clear all listed orders from users and suppliers?')) return;
+      localStorage.setItem('bipl_agric_orders', JSON.stringify([]));
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const user = getUser();
+      const allOrders = getOrders();
+      const el = document.getElementById('ordersList');
+
+      const visibleOrders = isAdmin(user)
+        ? allOrders
+        : user
+          ? allOrders.filter(o => o.buyer === user.name)
+          : allOrders;
+
+      if (!visibleOrders.length) {
+        el.innerHTML = `<p style="color:#64748b; font-size:0.92rem;">No orders placed yet. Click <strong>Order Now</strong> on any crop listing above.</p>`;
+        return;
+      }
+
+      el.innerHTML = visibleOrders.map(o => {
+        const isPending = o.status === 'Pending Payment';
+        const badgeClass = isPending ? 'status-badge status-pending' : 'status-badge status-paid';
+        const badgeClick = isPending
+          ? `onclick="goToPaymentForOrder('${o.id}')"`
+          : `onclick="markOrderPaid('${o.id}')"`;
+        const checkoutBtn = isAdmin(user) && !o.stockDeducted
+          ? `<button type="button" class="btn-checkout" onclick="adminCheckoutOrder('${o.id}')">Checkout (-${o.qty} ${o.unit})</button>`
+          : (o.stockDeducted ? `<span class="status-badge status-checked-out">Checked Out</span>` : '');
+
+        return `
+          <div class="order-item">
+            <div>
+              <strong>${o.id}</strong> &mdash; ${o.cropName} (${o.qty} ${o.unit}) from <em>${o.supplier}</em><br/>
+              <span style="color:#64748b; font-size:0.84rem;">Buyer: ${o.buyer} &bull; Delivery: ${o.address}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <strong>KES ${Number(o.total).toLocaleString()}</strong>
+              <button type="button" class="${badgeClass}" ${badgeClick}>${o.status}</button>
+              ${checkoutBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', initPage);
+  </script>
+</body>
+</html>
